@@ -1,0 +1,170 @@
+// world.js — the valley: terrain, river, pond, town on the hill, sky and light.
+import * as THREE from '../vendor/three.module.js';
+
+export const RIVER = [[-1.0, -15], [-1.6, -9.5], [-3.6, -6.8], [-5.6, -3.4], [-6.2, 0.4], [-7.4, 3.6], [-10.6, 6.6], [-14.2, 9.4], [-19, 12.5]];
+export const POND = { x: -12.4, z: -3.6, r: 2.3 };
+export const TOWN = { x: -14.5, z: -10.5 };
+const HALF_W = 21, HALF_D = 15.5;
+
+function segDist(px, pz, ax, az, bx, bz) {
+  const vx = bx - ax, vz = bz - az, wx = px - ax, wz = pz - az;
+  const t = Math.max(0, Math.min(1, (wx * vx + wz * vz) / (vx * vx + vz * vz)));
+  const dx = px - (ax + t * vx), dz = pz - (az + t * vz);
+  return Math.sqrt(dx * dx + dz * dz);
+}
+export function riverDist(x, z) {
+  let d = 1e9;
+  for (let i = 0; i < RIVER.length - 1; i++) d = Math.min(d, segDist(x, z, RIVER[i][0], RIVER[i][1], RIVER[i + 1][0], RIVER[i + 1][1]));
+  return d;
+}
+function hash(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+export function heightAt(x, z) {
+  let h = 0.35 * vnoise(x * 0.18, z * 0.18) + 0.18 * vnoise(x * 0.45 + 7, z * 0.45 + 3);
+  // town hill
+  const th = Math.hypot(x - TOWN.x, z - TOWN.z); h += 3.2 * Math.exp(-(th * th) / 30);
+  // wood rises gently at the back right
+  h += 0.9 * Math.exp(-((x - 11) ** 2 + (z + 7) ** 2) / 60);
+  // heath knoll
+  h += 0.6 * Math.exp(-((x - 12) ** 2 + (z - 4) ** 2) / 14);
+  // river channel
+  const rd = riverDist(x, z); if (rd < 2.4) h -= 1.05 * (1 - (rd / 2.4) ** 2);
+  const pd = Math.hypot(x - POND.x, z - POND.z); if (pd < POND.r + 1.2) h -= 1.0 * (1 - (pd / (POND.r + 1.2)) ** 2);
+  // soft rounded island edge
+  const ex = Math.max(0, Math.abs(x) - (HALF_W - 2.5)) / 2.5, ez = Math.max(0, Math.abs(z) - (HALF_D - 2.5)) / 2.5;
+  h -= 0.5 * (ex * ex + ez * ez);
+  return h;
+}
+export const WATER_Y = -0.42;
+
+function groundColor(x, z, h) {
+  const c = new THREE.Color();
+  const meadow = new THREE.Color('#9cbf5c'), wood = new THREE.Color('#5f8f44'), heath = new THREE.Color('#9a7a6a'), bank = new THREE.Color('#b9a979'), hill = new THREE.Color('#8fb35a');
+  c.copy(meadow);
+  const wt = Math.exp(-((x - 10) ** 2 + (z + 6) ** 2) / 70); c.lerp(wood, Math.min(1, wt * 1.4));
+  const ht = Math.exp(-((x - 12) ** 2 + (z - 4.5) ** 2) / 16); c.lerp(heath, Math.min(0.85, ht * 1.2));
+  const hl = Math.exp(-((x - TOWN.x) ** 2 + (z - TOWN.z) ** 2) / 40); c.lerp(hill, hl);
+  if (h < WATER_Y + 0.25) c.lerp(bank, 0.75);
+  const n = vnoise(x * 0.9, z * 0.9) - 0.5; c.offsetHSL(0, 0, n * 0.06);
+  return c;
+}
+
+export function buildWorld(scene) {
+  const root = new THREE.Group(); scene.add(root);
+  // terrain top
+  const SEG_X = 168, SEG_Z = 124;
+  const geo = new THREE.PlaneGeometry(HALF_W * 2, HALF_D * 2, SEG_X, SEG_Z); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position; const cols = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i); const h = heightAt(x, z); pos.setY(i, h);
+    const c = groundColor(x, z, h); cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: false }));
+  ground.receiveShadow = true; ground.name = 'ground'; root.add(ground);
+  // diorama sides: earth slab
+  const sideMat = new THREE.MeshStandardMaterial({ color: '#6b4a32', roughness: 1 });
+  const strata = new THREE.MeshStandardMaterial({ color: '#4c3424', roughness: 1 });
+  const edges = [];
+  const N = 120;
+  for (let s = 0; s < 4; s++) {
+    const pts = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N; let x, z;
+      if (s === 0) { x = -HALF_W + t * HALF_W * 2; z = HALF_D; }
+      if (s === 1) { x = HALF_W; z = HALF_D - t * HALF_D * 2; }
+      if (s === 2) { x = HALF_W - t * HALF_W * 2; z = -HALF_D; }
+      if (s === 3) { x = -HALF_W; z = -HALF_D + t * HALF_D * 2; }
+      pts.push([x, z, heightAt(x, z)]);
+    }
+    const g = new THREE.BufferGeometry(); const v = []; const idx = [];
+    pts.forEach(([x, z, h]) => { v.push(x, h, z, x, -3.2 - 0.4 * vnoise(x, z), z); });
+    for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, sideMat); m.material.side = THREE.DoubleSide; root.add(m); edges.push(m);
+  }
+  const base = new THREE.Mesh(new THREE.BoxGeometry(HALF_W * 2, 0.3, HALF_D * 2), strata); base.position.y = -3.5; root.add(base);
+  // water
+  const wgeo = new THREE.PlaneGeometry(HALF_W * 2 - 0.05, HALF_D * 2 - 0.05, 1, 1); wgeo.rotateX(-Math.PI / 2);
+  const wmat = new THREE.MeshStandardMaterial({ color: '#5aa6c4', roughness: 0.18, metalness: 0.05, transparent: true, opacity: 0.86 });
+  const water = new THREE.Mesh(wgeo, wmat); water.position.y = WATER_Y; water.receiveShadow = true; root.add(water);
+  // front water face where the river leaves the island
+  // town on the hill
+  const town = buildTown(); town.position.set(TOWN.x, heightAt(TOWN.x, TOWN.z), TOWN.z); root.add(town);
+  // scattered grass tufts and stones (instanced)
+  scatter(root);
+  return { root, ground, water, town };
+}
+
+function prism(w, h, d, color) {
+  const shape = new THREE.Shape(); shape.moveTo(-w / 2, 0); shape.lineTo(w / 2, 0); shape.lineTo(0, h); shape.lineTo(-w / 2, 0);
+  const g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2);
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.8 }));
+}
+function house(w, h, d, wall, roof) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: wall, roughness: 0.9 })); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; g.add(b);
+  const r = prism(w + 0.2, h * 0.7, d + 0.2, roof); r.position.y = h; r.castShadow = true; g.add(r);
+  const win = new THREE.MeshStandardMaterial({ color: '#f6d98a', emissive: '#f2c060', emissiveIntensity: 0.15 });
+  for (const sx of [-w / 4, w / 4]) { const wi = new THREE.Mesh(new THREE.BoxGeometry(w * 0.16, h * 0.22, 0.04), win); wi.position.set(sx, h * 0.55, d / 2 + 0.01); g.add(wi); g.userData.windows = (g.userData.windows || []).concat(wi); }
+  return g;
+}
+function buildTown() {
+  const t = new THREE.Group(); t.name = 'town';
+  const specs = [[-2.2, 0.6, 1.3, 1.1, 1.0, '#efe3cf', '#9a4a3a'], [-0.4, 1.4, 1.1, 0.9, 1.0, '#e9dcc4', '#5a5f6a'], [1.6, 0.4, 1.4, 1.0, 1.1, '#f1e6d4', '#8a4a3a'],
+    [0.2, -1.4, 1.2, 1.0, 1.0, '#e6d6bc', '#6a5048'], [2.4, -1.6, 1.0, 0.9, 0.9, '#efe4d2', '#9a5a40'], [-2.0, -1.8, 1.2, 1.1, 1.0, '#e8ddc8', '#7a4a3a']];
+  for (const [x, z, w, h, d, wall, roof] of specs) { const hs = house(w, h, d, wall, roof); hs.position.set(x, 0, z); hs.rotation.y = (x * 0.3) % 0.6; t.add(hs); }
+  // church with spire
+  const ch = new THREE.Group();
+  const nave = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.4, 2.2), new THREE.MeshStandardMaterial({ color: '#d8ccb4', roughness: 0.9 })); nave.position.y = 0.7; nave.castShadow = true; ch.add(nave);
+  const rf = prism(1.35, 0.9, 2.3, '#5a5f6a'); rf.position.y = 1.4; ch.add(rf);
+  const tw = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.6, 0.8), new THREE.MeshStandardMaterial({ color: '#d2c6ae', roughness: 0.9 })); tw.position.set(0, 1.3, 1.4); tw.castShadow = true; ch.add(tw);
+  const sp = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.8, 4), new THREE.MeshStandardMaterial({ color: '#4a5058', roughness: 0.7 })); sp.position.set(0, 3.5, 1.4); sp.rotation.y = Math.PI / 4; sp.castShadow = true; ch.add(sp);
+  ch.position.set(-0.6, 0, -3.4); t.add(ch);
+  // school: low long building with a bell
+  const sc = house(2.4, 0.9, 1.1, '#f0e2c6', '#7a3a2a'); sc.position.set(3.4, 0, -0.2); sc.rotation.y = -0.4; sc.name = 'school'; t.add(sc);
+  // noticeboard
+  const nb = new THREE.Group(); nb.name = 'noticeboard';
+  const post = new THREE.MeshStandardMaterial({ color: '#5a3a22' });
+  for (const sx of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.1, 0.08), post); p.position.set(sx, 0.55, 0); nb.add(p); }
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.06), new THREE.MeshStandardMaterial({ color: '#7a5232' })); board.position.y = 1.0; nb.add(board);
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.36), new THREE.MeshStandardMaterial({ color: '#f6f0e0' })); paper.position.set(0, 1.0, 0.04); nb.add(paper);
+  nb.position.set(1.4, 0, 2.6); nb.rotation.y = 0.5; t.add(nb);
+  // little trees around the town
+  for (const [x, z] of [[-3.2, 1.6], [3.8, 2.2], [-3.4, -3.2]]) { const tr = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 6), new THREE.MeshStandardMaterial({ color: '#4f7f3a', flatShading: true })); tr.position.set(x, 0.7, z); tr.castShadow = true; t.add(tr); }
+  t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return t;
+}
+function scatter(root) {
+  const tuft = new THREE.ConeGeometry(0.06, 0.32, 4); const tm = new THREE.MeshStandardMaterial({ color: '#8fb050', flatShading: true });
+  const n = 520; const inst = new THREE.InstancedMesh(tuft, tm, n); const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const s = new THREE.Vector3(); let k = 0;
+  for (let i = 0; i < n * 3 && k < n; i++) {
+    const x = (hash(i, 3) - 0.5) * 40, z = (hash(i, 9) - 0.5) * 29; const h = heightAt(x, z);
+    if (h < WATER_Y + 0.15) continue; if (Math.hypot(x - TOWN.x, z - TOWN.z) < 4) continue;
+    const sc = 0.6 + hash(i, 5) * 0.9; s.set(sc, sc, sc); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(i, 7) * 6);
+    m.compose(new THREE.Vector3(x, h + 0.12 * sc, z), q, s); inst.setMatrixAt(k++, m);
+    const c = new THREE.Color('#93b456'); c.offsetHSL((hash(i, 2) - 0.5) * 0.05, 0, (hash(i, 4) - 0.5) * 0.12); inst.setColorAt(k - 1, c);
+  }
+  inst.count = k; inst.receiveShadow = true; root.add(inst);
+}
+
+export function setupLight(scene, renderer) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const hemi = new THREE.HemisphereLight('#fff4e0', '#5a6a3a', 0.9); scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#ffe8c2', 2.2); sun.position.set(-14, 22, 12); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 80; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+  scene.add(sun);
+  // sky gradient
+  const cv = document.createElement('canvas'); cv.width = 2; cv.height = 256; const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#9fc4dc'); gr.addColorStop(0.55, '#e9e2cf'); gr.addColorStop(1, '#f3dcb8');
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 256); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = tex; scene.fog = new THREE.Fog('#e8dfc8', 55, 110);
+  return { hemi, sun };
+}

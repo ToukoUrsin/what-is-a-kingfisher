@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>What Is a Kingfisher?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section id="title" class="show">
+  <div class="card">
+    <p class="kicker">A game about everything having a cost</p>
+    <h1>What Is a Kingfisher?</h1>
+    <p class="lede">In 2007 a dictionary for seven-year-olds dropped <i>acorn</i>, <i>bluebell</i>, <i>heron</i> and <i>kingfisher</i>. It added <i>blog</i>, <i>broadband</i> and <i>chatroom</i>.</p>
+    <p class="how">This valley is made of the words it dropped. The town on the hill wants the words it added. The only letters are in the valley, and a word dies when you take one.</p>
+    <button id="begin">Begin</button>
+    <p class="fine">Sound on. Mouse or touch. About ten minutes.</p>
+  </div>
+</section>
+
+<section id="hud">
+  <div id="req">
+    <div id="req-count"></div>
+    <div id="req-who"></div>
+    <div id="slots"></div>
+    <div id="req-note"></div>
+  </div>
+  <div id="lost"><div id="lost-n"></div><div id="lost-list"></div></div>
+  <button id="mute" title="Sound">&#9835;</button>
+  <div id="hint">Hover a letter to see its cost. Click to take it.</div>
+</section>
+
+<div id="tip"></div>
+<div id="toast"></div>
+
+<section id="ask"><div class="q" id="ask-q"></div><div class="sub" id="ask-sub"></div></section>
+
+<section id="end">
+  <div class="card">
+    <h2 id="end-head"></h2>
+    <p id="end-sub"></p>
+    <div id="end-words"></div>
+    <p class="fact">In 2007 the Oxford Junior Dictionary dropped acorn, adder, ash, beech, bluebell, buttercup, catkin, conker, cowslip, cygnet, dandelion, fern, hazel, heather, heron, ivy, kingfisher, lark, mistletoe, nectar, newt, otter, pasture and willow, and later others. It added attachment, blog, broadband, chatroom, voice-mail and more. The publisher said it follows the words children use most.</p>
+    <p class="theme">Everything has a cost.</p>
+    <button id="again">Play again</button>
+    <details><summary>Sources</summary><ul id="src-list"></ul><p class="fine">Who depends on whom in the valley is simplified from real ecology.</p></details>
+  </div>
+</section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

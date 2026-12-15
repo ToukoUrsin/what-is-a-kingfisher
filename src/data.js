@@ -1,0 +1,77 @@
+// data.js — every word, where it lives, how it is drawn, and the sources.
+// The valley's words: words dropped from the Oxford Junior Dictionary (2007 edition onward).
+// The town's words: words added. Sources below; nothing here is invented as fact.
+
+export const SOURCES = [
+  { id: 'macfarlane', text: 'Robert Macfarlane, "Saving the natural word", Adventure Journal', url: 'https://www.adventure-journal.com/saving-the-natural-word/',
+    quote: 'The deletions included acorn, adder, ash, beech, bluebell, buttercup, catkin, conker, cowslip, cygnet, dandelion, fern, hazel, heather, heron, ivy, kingfisher, lark, mistletoe, nectar, newt, otter, pasture, and willow. The words introduced to the new edition included attachment, block-graph, blog, broadband, bullet-point, celebrity, chatroom, committee, cut-and-paste, MP3 player, and voice-mail.' },
+  { id: 'csm', text: 'Christian Science Monitor, 9 Feb 2009', url: 'https://www.csmonitor.com/Environment/Bright-Green/2009/0209/oxford-junior-dictionary-dropping-nature-words',
+    quote: '"Blackberry," the small purplish fruit, is out, and in its place is "BlackBerry," the wireless handheld device.' },
+  { id: 'cbc', text: 'CBC As It Happens', url: 'https://www.cbc.ca/radio/asithappens/as-it-happens-friday-edition-1.4889158/the-lost-words-book-gives-new-life-to-nature-terms-cut-from-oxford-junior-dictionary-1.4889465',
+    quote: 'the 2007 edition, which omitted words related to nature such as acorn, bluebell, kingfisher and wren' },
+  { id: 'pratham', text: 'Pratham Books', url: 'https://prathambooks.org/nature-words-dropped-from-oxford-junior/', quote: 'heron, magpie, otter, acorn, clover, ivy, sycamore, willow and blackberry' },
+  { id: 'gizmodo', text: 'Gizmodo, 2015', url: 'https://gizmodo.com/removal-of-nature-words-from-childrens-dictionary-spark-1679420156', quote: 'blackberries, buttercup, minnows, and acorns' },
+];
+
+// kind decides the model; area places it; colour tints its tiles' band.
+// src: which source lists the word as dropped.
+export const WORDS = [
+  // woodland, back right
+  { w: 'ASH', kind: 'tree-ash', x: 8.5, z: -7.6, col: '#7fa35a', src: 'macfarlane' },
+  { w: 'BEECH', kind: 'tree-beech', x: 12.6, z: -6.2, col: '#a8743a', src: 'macfarlane' },
+  { w: 'SYCAMORE', kind: 'tree-sycamore', x: 4.2, z: -8.6, col: '#4f8f3f', src: 'csm' },
+  { w: 'HAZEL', kind: 'tree-hazel', x: 13.4, z: -2.4, col: '#8b7a3c', src: 'macfarlane' },
+  { w: 'CATKIN', kind: 'catkin', x: 9.6, z: -3.6, col: '#c9b850', src: 'macfarlane' },
+  { w: 'ACORN', kind: 'tree-oak', x: 16.2, z: -8.4, col: '#8a6a2a', src: 'macfarlane' },
+  { w: 'CONKER', kind: 'tree-chestnut', x: 0.6, z: -9.4, col: '#8a3a1a', src: 'macfarlane' },
+  { w: 'MISTLETOE', kind: 'mistletoe', x: 8.2, z: -11.2, col: '#c2d08a', src: 'macfarlane' },
+  { w: 'IVY', kind: 'ivy', x: 17.2, z: -4.4, col: '#2f6f3a', src: 'macfarlane' },
+  { w: 'FERN', kind: 'fern', x: 16.4, z: -0.6, col: '#5c9a46', src: 'macfarlane' },
+  { w: 'BLUEBELL', kind: 'flower-bluebell', x: 4.6, z: -4.8, col: '#5a6ad8', src: 'macfarlane' },
+  { w: 'WREN', kind: 'bird-wren', x: 12.8, z: 1.4, col: '#8a5a32', src: 'cbc' },
+  { w: 'MAGPIE', kind: 'bird-magpie', x: 3.0, z: -12.2, col: '#3a4a6a', src: 'pratham' },
+  // river and pond, centre
+  { w: 'WILLOW', kind: 'tree-willow', x: -3.4, z: -5.4, col: '#8fb05a', src: 'macfarlane' },
+  { w: 'KINGFISHER', kind: 'bird-kingfisher', x: -2.2, z: -1.0, col: '#1aa0d8', src: 'macfarlane' },
+  { w: 'HERON', kind: 'bird-heron', x: -9.6, z: 1.6, col: '#8a96a8', src: 'macfarlane' },
+  { w: 'OTTER', kind: 'otter', x: 2.6, z: 1.8, col: '#6a4a2a', src: 'macfarlane' },
+  { w: 'MINNOW', kind: 'fish', x: -4.8, z: 3.6, col: '#7aa0a0', src: 'gizmodo' },
+  { w: 'NEWT', kind: 'newt', x: -12.8, z: -2.2, col: '#d06a2a', src: 'macfarlane' },
+  { w: 'CYGNET', kind: 'cygnet', x: -8.2, z: -3.2, col: '#a49e92', src: 'macfarlane' },
+  // meadow and pasture, front
+  { w: 'PASTURE', kind: 'pasture', x: -12.6, z: 6.4, col: '#7fae46', src: 'macfarlane' },
+  { w: 'LARK', kind: 'bird-lark', x: -15.4, z: 2.6, col: '#a8865a', src: 'macfarlane' },
+  { w: 'BUTTERCUP', kind: 'flower-buttercup', x: -6.4, z: 8.6, col: '#f2cc10', src: 'macfarlane' },
+  { w: 'COWSLIP', kind: 'flower-cowslip', x: 0.4, z: 9.6, col: '#e8b83a', src: 'macfarlane' },
+  { w: 'DANDELION', kind: 'flower-dandelion', x: 6.4, z: 7.2, col: '#f0b020', src: 'macfarlane' },
+  { w: 'CLOVER', kind: 'flower-clover', x: -1.6, z: 6.0, col: '#d0607f', src: 'pratham' },
+  { w: 'VIOLET', kind: 'flower-violet', x: 2.8, z: 4.8, col: '#8a4fc8', src: 'csm' },
+  { w: 'NECTAR', kind: 'nectar', x: -8.4, z: 11.0, col: '#f29b38', src: 'macfarlane' },
+  { w: 'BLACKBERRY', kind: 'bramble', x: 13.2, z: 9.6, col: '#5a2a5a', src: 'csm' },
+  // heath, right
+  { w: 'HEATHER', kind: 'flower-heather', x: 13.8, z: 5.0, col: '#b25aa8', src: 'macfarlane' },
+  { w: 'ADDER', kind: 'adder', x: 8.8, z: 3.6, col: '#6a6a3a', src: 'macfarlane' },
+];
+
+// Why each dependency is there (shown when you hover a word). Simplified real ecology.
+export const NEEDS_WHY = {
+  CATKIN: 'Catkins are the flowers of hazel and willow.',
+  NECTAR: 'Nectar comes from the flowers.',
+  HERON: 'Herons eat small fish and newts.',
+  KINGFISHER: 'Kingfishers eat small fish like minnows.',
+  OTTER: 'Otters eat fish.',
+  ADDER: 'Adders live on heather heath.',
+  LARK: 'Skylarks nest on the ground in open grassland.',
+  MISTLETOE: 'Mistletoe grows on trees.',
+  WREN: 'Wrens hide and nest in ivy, bramble and fern.',
+};
+
+// The town's requests: words added to the dictionary. 'say' is the town's line when it is done.
+export const REQUESTS = [
+  { word: 'BLOG', who: 'The parish council', want: 'wants a BLOG.', done: 'The parish blog is live.' },
+  { word: 'CHATROOM', who: 'The youth club', want: 'wants a CHATROOM.', done: 'Everyone is in the chatroom.' },
+  { word: 'BROADBAND', who: 'The new houses', want: 'need BROADBAND.', done: 'Broadband reaches the lane.' },
+  { word: 'VOICEMAIL', who: 'The surgery', want: 'needs VOICEMAIL.', done: 'Leave a message after the tone.' },
+  { word: 'ATTACHMENT', who: 'The school', want: 'needs an ATTACHMENT.', done: 'Please see attachment.' },
+  { word: 'BLACKBERRY', who: 'The vicar', want: 'wants a BLACKBERRY.', done: 'The vicar has a BlackBerry.', note: '"Blackberry," the small purplish fruit, is out, and in its place is "BlackBerry," the wireless handheld device. (Christian Science Monitor, 2009)' },
+];

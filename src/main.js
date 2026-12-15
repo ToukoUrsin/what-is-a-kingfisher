@@ -1,0 +1,338 @@
+// main.js — the game: scene, words as tiles, taking letters, the town's requests, the ending.
+import * as THREE from '../vendor/three.module.js';
+import { buildWorld, setupLight, heightAt, WATER_Y, TOWN } from './world.js';
+import { buildCreature } from './creatures.js';
+import { WORDS, REQUESTS, NEEDS_WHY, SOURCES } from './data.js';
+import { NEEDS, newState, wouldDie, take, letterCount } from './rules.js';
+import * as A from './audio.js';
+
+const Q = new URLSearchParams(location.search);
+const DEBUG = Q.has('debug');
+const LOWQ = Q.has('lowq');
+const $ = s => document.querySelector(s);
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(LOWQ ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 300);
+const { sun } = setupLight(scene, renderer);
+const world = buildWorld(scene);
+if (LOWQ) { renderer.shadowMap.enabled = false; }
+
+// ---------- camera ----------
+const CAM = { yaw: 0, pitch: 0.86, dist: 50, target: new THREE.Vector3(0.3, 0, -0.4), wantYaw: 0, wantDist: 50, wantTarget: new THREE.Vector3(0.3, 0, -0.4), wantPitch: 0.86 };
+function placeCamera(dt) {
+  const k = 1 - Math.exp(-dt * 3);
+  CAM.yaw += (CAM.wantYaw - CAM.yaw) * k; CAM.dist += (CAM.wantDist - CAM.dist) * k; CAM.pitch += (CAM.wantPitch - CAM.pitch) * k;
+  CAM.target.lerp(CAM.wantTarget, k);
+  const y = Math.sin(CAM.pitch) * CAM.dist, h = Math.cos(CAM.pitch) * CAM.dist;
+  camera.position.set(CAM.target.x + Math.sin(CAM.yaw) * h, CAM.target.y + y, CAM.target.z + Math.cos(CAM.yaw) * h);
+  camera.lookAt(CAM.target);
+}
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  // keep the whole valley in view on narrow screens
+  PHONE = camera.aspect < 0.9;
+  CAM.wantDist = PHONE ? 46 : 50 * Math.max(1, 1.62 / camera.aspect); if (state && state.ending) CAM.wantDist = endDist;
+  scene.fog.near = CAM.wantDist + 10; scene.fog.far = CAM.wantDist + 70;
+  camera.updateProjectionMatrix();
+}
+let endDist = 20; let PHONE = false;
+
+// ---------- letters ----------
+const TILE_W = 0.62, TILE_H = 0.74, GAP = 0.06;
+// one atlas: 26 letters + a blank paper cell; each letter gets its own box geometry with the right UVs
+const ATL = (() => {
+  const cols = 9, rows = 3, cw = 128, ch = 152; const c = document.createElement('canvas'); c.width = cols * cw; c.height = rows * ch; const g = c.getContext('2d');
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; const cells = {};
+  for (let k = 0; k < 27; k++) {
+    const x = (k % cols) * cw, y = Math.floor(k / cols) * ch;
+    g.fillStyle = '#f7f1e3'; g.fillRect(x, y, cw, ch);
+    if (k < 26) { g.strokeStyle = 'rgba(90,70,40,0.22)'; g.lineWidth = 3; g.strokeRect(x + 5, y + 5, cw - 10, ch - 10); g.fillStyle = '#2b2620'; g.font = '600 104px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L[k], x + cw / 2, y + 82); }
+    cells[k < 26 ? L[k] : '_'] = [x / c.width, 1 - (y + ch) / c.height, cw / c.width, ch / c.height];
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return { tex, cells };
+})();
+const geoCache = {};
+function tileGeoFor(chr) {
+  if (geoCache[chr]) return geoCache[chr];
+  const g = new THREE.BoxGeometry(TILE_W, TILE_H, 0.1); const uv = g.attributes.uv;
+  const [bx, by, bw, bh] = ATL.cells._, [lx, ly, lw, lh] = ATL.cells[chr];
+  // BoxGeometry faces: +x, -x, +y, -y, +z (front), -z; 4 verts each
+  for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) {
+    const i = f * 4 + v; const u = uv.getX(i), w = uv.getY(i);
+    if (f === 4) uv.setXY(i, lx + u * lw, ly + w * lh); else uv.setXY(i, bx + 0.1 * bw + u * 0.8 * bw, by + 0.1 * bh + w * 0.8 * bh);
+  }
+  uv.needsUpdate = true; geoCache[chr] = g; return g;
+}
+const GREYC = new THREE.Color('#8a857a');
+const tiles = []; // {mesh, word, letter, i, state:'alive'|'spare'|'used', base: Vector3}
+const wordObjs = {}; // word -> {def, tiles, creature, row, band}
+const tileGroup = new THREE.Group(); scene.add(tileGroup);
+
+// spread the words so no two signs overlap (simple relaxation, deterministic)
+function layout() {
+  const R = WORDS.map(d => ({ d, x: d.x, z: d.z, hw: (d.w.length * (TILE_W + GAP)) / 2 + 0.45, hd: 1.45 }));
+  for (let it = 0; it < 400; it++) {
+    for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+      const a = R[i], b = R[j]; const ox = a.hw + b.hw - Math.abs(a.x - b.x), oz = a.hd + b.hd - Math.abs(a.z - b.z);
+      if (ox > 0 && oz > 0) { if (ox < oz * 1.6) { const s = Math.sign(a.x - b.x) || 1; a.x += s * ox / 2; b.x -= s * ox / 2; } else { const s = Math.sign(a.z - b.z) || 1; a.z += s * oz / 2; b.z -= s * oz / 2; } }
+    }
+    for (const r of R) {
+      r.x = Math.max(-19.6 + r.hw, Math.min(19.6 - r.hw, r.x)); r.z = Math.max(-13.4, Math.min(12.6, r.z));
+      const dx = r.x - (TOWN.x + 1), dz = r.z - (TOWN.z + 1); const d = Math.hypot(dx, dz); if (d < 6.2) { r.x = TOWN.x + 1 + dx / d * 6.2; r.z = TOWN.z + 1 + dz / d * 6.2; }
+      r.x += (r.d.x - r.x) * 0.01; r.z += (r.d.z - r.z) * 0.01; // stay near home
+    }
+  }
+  for (const r of R) { r.d.x = r.x; r.d.z = r.z; }
+}
+layout();
+function buildWords() {
+  WORDS.forEach((def, wi) => {
+    const n = def.w.length; const width = n * TILE_W + (n - 1) * GAP;
+    const wx = def.x, wz = def.z + 1.25;
+    const gy = Math.max(heightAt(wx, wz), WATER_Y + 0.05);
+    const ts = [];
+    const row = new THREE.Group(); row.position.set(wx, gy + 0.62, wz); tileGroup.add(row);
+    // a thin wooden rail under the word
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(width + 0.2, 0.06, 0.16), new THREE.MeshStandardMaterial({ color: '#7a5a3a', roughness: 0.9 }));
+    rail.position.y = -TILE_H / 2 - 0.12; rail.castShadow = true; row.add(rail);
+    for (const sx of [-width / 2 + 0.05, width / 2 - 0.05]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.06), rail.material); st.position.set(sx, -TILE_H / 2 - 0.45, 0); row.add(st); }
+    const band = new THREE.Mesh(new THREE.BoxGeometry(width, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: def.col, roughness: 0.6 }));
+    band.position.y = -TILE_H / 2 - 0.02; row.add(band);
+    for (let i = 0; i < n; i++) {
+      const ch = def.w[i];
+      const front = new THREE.MeshStandardMaterial({ map: ATL.tex, roughness: 0.85 });
+      const m = new THREE.Mesh(tileGeoFor(ch), front);
+      m.castShadow = true; m.position.set(-width / 2 + TILE_W / 2 + i * (TILE_W + GAP), 0, 0);
+      row.add(m);
+      const t = { mesh: m, front, word: def.w, letter: ch, i, state: 'alive', base: m.position.clone(), lift: 0, tint: 0, shake: 0 };
+      m.userData.tile = t; ts.push(t); tiles.push(t);
+    }
+    const cr = buildCreature(def.w, def.kind, wi * 13 + 5);
+    const cy = Math.max(heightAt(def.x, def.z), /^(otter|fish|cygnet)$/.test(def.kind) ? WATER_Y : -9);
+    cr.group.position.set(def.x, cy, def.z); cr.group.scale.setScalar(def.s || 1.7); scene.add(cr.group);
+    cr.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    wordObjs[def.w] = { def, tiles: ts, creature: cr, row, band };
+  });
+}
+buildWords();
+function faceRows() { for (const w of Object.values(wordObjs)) { w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; } }
+
+// ---------- game state ----------
+let state = null; let reqIndex = 0; let slots = []; let busy = false;
+const lostLog = [];
+function startGame() {
+  state = newState(WORDS.map(d => d.w)); reqIndex = 0; lostLog.length = 0;
+  for (const t of tiles) { t.state = 'alive'; t.mesh.visible = true; t.front.color.set('#ffffff'); t.mesh.position.copy(t.base); }
+  for (const w of Object.values(wordObjs)) { w.creature.dead = false; }
+  showRequest();
+}
+function showRequest() {
+  const r = REQUESTS[reqIndex];
+  slots = r.word.split('').map(ch => ({ ch, filled: null }));
+  const el = $('#req');
+  $('#req-count').textContent = 'Request ' + (reqIndex + 1) + ' of ' + REQUESTS.length;
+  $('#req-who').innerHTML = r.who + ' ' + r.want.replace(r.word, '<b>' + r.word + '</b>');
+  const box = $('#slots'); box.innerHTML = '';
+  for (const s of slots) { const d = document.createElement('div'); d.className = 'slot'; d.dataset.ch = s.ch; d.textContent = ''; box.appendChild(d); s.el = d; }
+  $('#req-note').textContent = r.note || '';
+  el.classList.remove('done'); el.classList.add('show');
+  updateLost();
+}
+function needIndex(ch) { return slots.findIndex(s => s.ch === ch && !s.filled); }
+function updateLost() {
+  const n = state.lost.length;
+  $('#lost-n').textContent = n === 0 ? 'Nothing lost yet' : n === 1 ? '1 word lost' : n + ' words lost';
+  $('#lost-list').innerHTML = state.lost.map(l => '<span style="--c:' + wordObjs[l.word].def.col + '">' + l.word + '</span>').join('');
+}
+function preview(t) {
+  // tint tiles that would die
+  for (const x of tiles) x.tint = 0;
+  if (!t) return [];
+  if (t.state !== 'alive') return [];
+  const die = wouldDie(state, t.word);
+  for (const w of die) for (const x of wordObjs[w].tiles) if (x.state === 'alive') x.tint = 1;
+  return die;
+}
+function tipFor(t) {
+  if (!t) return '';
+  const need = needIndex(t.letter) >= 0;
+  if (t.state === 'spare') return need ? '<b>' + t.letter + '</b> lies loose from ' + t.word + '. Free to take.' : 'A loose <b>' + t.letter + '</b>. The town does not need it now.';
+  if (!need) return '<b>' + t.word + '</b>' + whyLine(t.word) + '<div class="muted">The town needs no ' + t.letter + ' now.</div>';
+  const die = wouldDie(state, t.word);
+  let s = 'Take the <b>' + t.letter + '</b> from <b>' + t.word + '</b>?';
+  s += '<div class="cost">' + die.map(w => w === t.word ? t.word + ' dies' : w + ' starves').join(' · ') + '</div>';
+  return s;
+}
+function whyLine(w) { const n = NEEDS[w]; if (!n) return ''; return '<div class="muted">' + (NEEDS_WHY[w] || '') + '</div>'; }
+
+function takeTile(t) {
+  if (busy || !state || state.ending) return;
+  if (t.state === 'used') return;
+  const si = needIndex(t.letter);
+  if (si < 0) { t.shake = 1; A.nope(); toast('The town needs no ' + t.letter + ' right now.'); return; }
+  const wasAlive = t.state === 'alive';
+  const res = take(state, t.word, t.letter, reqIndex);
+  if (!res.ok) return;
+  A.pluck();
+  // the tile flies to the slot
+  t.state = 'used'; flyToSlot(t, slots[si]);
+  slots[si].filled = t;
+  if (wasAlive) {
+    for (const w of res.died) {
+      const wo = wordObjs[w]; wo.creature.kill();
+      for (const x of wo.tiles) if (x.state === 'alive') { x.state = 'spare'; }
+      lostLog.push({ word: w, request: reqIndex, by: t.word, letter: t.letter, starved: w !== t.word });
+    }
+    A.loss(res.died.length);
+    const starved = res.died.filter(w => w !== t.word);
+    toast(res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.'));
+    updateLost();
+  }
+  if (slots.every(s => s.filled)) setTimeout(requestDone, 900);
+}
+const flying = [];
+function flyToSlot(t, slot) {
+  const start = new THREE.Vector3(); t.mesh.getWorldPosition(start);
+  const r = slot.el.getBoundingClientRect();
+  flying.push({ t, slot, start, t0: performance.now(), sx: r.left + r.width / 2, sy: r.top + r.height / 2 });
+}
+function requestDone() {
+  const r = REQUESTS[reqIndex];
+  $('#req').classList.add('done'); A.done();
+  toast(r.done, 2600);
+  busy = true;
+  setTimeout(() => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); }, 2600);
+}
+
+// ---------- ending ----------
+function beginEnding() {
+  state.ending = true; $('#req').classList.remove('show'); $('#hud').classList.add('fade');
+  const kf = wordObjs.KINGFISHER; const alive = state.alive.has('KINGFISHER');
+  const school = new THREE.Vector3(TOWN.x + 3.4, heightAt(TOWN.x + 3.4, TOWN.z - 0.2), TOWN.z - 0.2);
+  CAM.wantTarget.copy(school); CAM.wantDist = endDist = 17; CAM.wantPitch = 0.55;
+  setTimeout(() => {
+    $('#ask').classList.add('show');
+    $('#ask-q').textContent = 'What is a kingfisher?';
+    $('#ask-sub').textContent = 'A child at the school wants to know.';
+  }, 1600);
+  setTimeout(() => {
+    $('#ask').classList.remove('show');
+    CAM.wantTarget.set(kf.def.x, 0.2, kf.def.z + 0.6); CAM.wantDist = endDist = 12; CAM.wantPitch = 0.42;
+    for (const w of Object.values(wordObjs)) w.row.visible = false;
+    if (alive) { A.ending(true); setTimeout(() => A.birdCall('kingfisher', 0, 0.12), 2200); }
+    else A.ending(false);
+  }, 6200);
+  setTimeout(() => showEnd(alive), 11500);
+}
+function showEnd(alive) {
+  const lost = state.lost.map(l => l.word); const kept = WORDS.map(d => d.w).filter(w => !lost.includes(w));
+  const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
+  let head, sub;
+  if (alive) { head = 'That is a kingfisher.'; sub = 'It is still here. You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.'; }
+  else {
+    head = 'There was one by the river.';
+    const req = REQUESTS[kfLoss.request].word;
+    sub = kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + req + '.' : 'You took its ' + kfLoss.letter + ' for the ' + req + '.';
+    sub += ' You lost ' + lost.length + ' of ' + WORDS.length + ' words.';
+  }
+  $('#end-head').textContent = head; $('#end-sub').textContent = sub;
+  $('#end-words').innerHTML = WORDS.map(d => '<span class="' + (lost.includes(d.w) ? 'gone' : 'kept') + '" style="--c:' + d.col + '">' + d.w.toLowerCase() + '</span>').join(' ');
+  $('#end').classList.add('show');
+}
+
+// ---------- toast ----------
+let toastT = 0;
+function toast(msg, ms = 2200) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); }
+
+// ---------- input ----------
+const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2(); let hover = null; let touchSel = null;
+const tileMeshes = () => tiles.filter(t => t.state !== 'used' && t.mesh.visible).map(t => t.mesh);
+function pick(cx, cy) {
+  mouse.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(tileMeshes(), false)[0]; return hit ? hit.object.userData.tile : null;
+}
+function setHover(t, cx, cy) {
+  hover = t; preview(t);
+  const tip = $('#tip');
+  if (!t || !state || state.ending) { tip.classList.remove('show'); canvas.style.cursor = 'default'; return; }
+  tip.innerHTML = tipFor(t); tip.classList.add('show');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, cx - w / 2)) + 'px';
+  tip.style.top = Math.max(8, cy - h - 22) + 'px';
+  canvas.style.cursor = 'pointer';
+}
+let drag = null;
+canvas.addEventListener('pointermove', e => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true;
+    if (PHONE || drag.pan) { const s = CAM.dist / 900; CAM.wantTarget.x = Math.max(-17, Math.min(17, drag.tx - dx * s)); CAM.wantTarget.z = Math.max(-12, Math.min(12, drag.tz - dy * s * 1.4)); }
+    else CAM.wantYaw = Math.max(-0.45, Math.min(0.45, drag.yaw - dx * 0.004));
+    return;
+  }
+  if (e.pointerType === 'touch') return;
+  setHover(pick(e.clientX, e.clientY), e.clientX, e.clientY);
+});
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: CAM.wantYaw, tx: CAM.wantTarget.x, tz: CAM.wantTarget.z, pan: e.button === 2 || e.shiftKey, moved: false, t: performance.now() }; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('pointerup', e => {
+  const d = drag; drag = null; if (!d || d.moved) return;
+  if (!state || state.ending) return;
+  const t = pick(e.clientX, e.clientY);
+  if (e.pointerType === 'touch') {
+    if (t && touchSel === t) { takeTile(t); touchSel = null; setHover(null); }
+    else { touchSel = t; setHover(t, e.clientX, e.clientY); }
+    return;
+  }
+  if (t) { takeTile(t); setHover(pick(e.clientX, e.clientY), e.clientX, e.clientY); }
+});
+canvas.addEventListener('wheel', e => { e.preventDefault(); const base = PHONE ? 46 : 50 * Math.max(1, 1.62 / camera.aspect); CAM.wantDist = Math.max(base * 0.45, Math.min(base * 1.15, CAM.wantDist * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
+window.addEventListener('resize', resize);
+
+// ---------- loop ----------
+let last = performance.now(), T = 0, nextBird = 3; let stillFrame = null;
+if (Q.has('still')) window.__step = (n = 1, dtMs = 100) => { for (let i = 0; i < n; i++) { last -= dtMs; stillFrame && stillFrame(performance.now()); } };
+const BIRDS = { KINGFISHER: 'kingfisher', LARK: 'lark', WREN: 'wren', MAGPIE: 'magpie' };
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+  placeCamera(dt); faceRows();
+  for (const w of Object.values(wordObjs)) { w.creature.update(T, dt); if (w.creature.dead) w.band.material.color.lerp(GREYC, Math.min(1, dt * 2)); }
+  for (const t of tiles) {
+    if (t.state === 'used') continue;
+    const target = (hover === t ? 1 : 0); t.lift += (target - t.lift) * Math.min(1, dt * 12);
+    if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 3);
+    t.mesh.position.set(t.base.x + Math.sin(T * 50) * 0.05 * t.shake, t.base.y + t.lift * 0.12, t.base.z + t.lift * 0.1);
+    const spare = t.state === 'spare';
+    const col = spare ? (needIndex(t.letter) >= 0 ? '#d8d2c4' : '#a8a296') : (t.tint ? '#ffb3a8' : '#ffffff');
+    t.front.color.set(col);
+    t.mesh.rotation.z = spare ? (t.i % 2 ? 0.08 : -0.06) : 0;
+  }
+  // flying tiles
+  for (let i = flying.length - 1; i >= 0; i--) {
+    const f = flying[i]; const u = Math.min(1, (now - f.t0) / 650); const e = u * u * (3 - 2 * u);
+    // screen-space target -> a point 6 units in front of the camera
+    const ndc = new THREE.Vector3((f.sx / window.innerWidth) * 2 - 1, -(f.sy / window.innerHeight) * 2 + 1, 0.5).unproject(camera);
+    const dir = ndc.sub(camera.position).normalize(); const end = camera.position.clone().add(dir.multiplyScalar(6));
+    const p = f.start.clone().lerp(end, e); p.y += Math.sin(u * Math.PI) * 1.2;
+    const parent = f.t.mesh.parent; parent.worldToLocal(p); f.t.mesh.position.copy(p); f.t.mesh.scale.setScalar(1 - e * 0.6);
+    if (u >= 1) { f.t.mesh.visible = false; f.slot.el.textContent = f.t.letter; f.slot.el.classList.add('full'); f.slot.el.style.setProperty('--c', wordObjs[f.t.word].def.col); flying.splice(i, 1); }
+  }
+  // living birds call now and then
+  if (state && T > nextBird) { const alive = Object.keys(BIRDS).filter(w => state.alive.has(w)); if (alive.length) { const w = alive[Math.floor(Math.random() * alive.length)]; A.birdCall(BIRDS[w], wordObjs[w].def.x / 20, 0.05); } nextBird = T + 2.5 + Math.random() * 4; }
+  const r0 = performance.now(); renderer.render(scene, camera); if (DEBUG && (window.__nf = (window.__nf || 0) + 1) < 6) console.warn('frame ' + window.__nf + ' render ms ' + (performance.now() - r0).toFixed(0) + ' calls ' + renderer.info.render.calls);
+  if (DEBUG) window.__info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, ms: dt * 1000 };
+  if (!(Q.has('still') && T > 0.2)) requestAnimationFrame(frame); else stillFrame = frame;
+}
+resize(); requestAnimationFrame(frame);
+
+// ---------- screens ----------
+$('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); });
+$('#again').addEventListener('click', () => { location.reload(); });
+$('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
+$('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a></li>').join('');
+document.documentElement.classList.add('ready');
+
+if (DEBUG) {
+  window.__game = { get state() { return state; }, tiles, wordObjs, takeLetter(word, idx) { const t = wordObjs[word].tiles[idx]; takeTile(t); }, start: () => { $('#begin').click(); }, CAM, get req() { return reqIndex; }, get slots() { return slots; }, ending: () => beginEnding() };
+}

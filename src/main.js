@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { buildWorld, setupLight, heightAt, WATER_Y, TOWN, buildGrowth } from './world.js';
 import { buildCreature } from './creatures.js';
+import { FIELD, REFUSE } from './data.js';
 import { WORDS, REQUESTS as REQ6, NEEDS_WHY, SOURCES, PAR as PAR6, CELEBRITY_REQ, PAR_HARD, LEVELS, EXTRA_REQ, GUPTA } from './data.js';
 let PUZZLE = -1; // index into LEVELS when playing a small valley
 let HARD = false; let REQUESTS = REQ6; let PAR = PAR6;
@@ -189,6 +190,7 @@ function showRequest() {
   const next = REQUESTS.slice(reqIndex + 1).map(x => x.word);
   $('#req-next').textContent = next.length ? 'Then: ' + next.join(', ') : 'Last one.';
   $('#undo').style.display = reqIndex > 0 || moves.length > reqStartMove ? '' : 'none';
+  $('#refuse').style.display = PUZZLE >= 0 ? 'none' : '';
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
 }
@@ -215,6 +217,15 @@ function tipFor(t) {
   const die = wouldDie(state, t.word);
   let s = 'Take the <b>' + t.letter + '</b> from <b>' + t.word + '</b>?';
   s += '<div class="cost">' + [t.word + ' dies', ...die.filter(w => w !== t.word).map(w => w + ' starves')].join(' · ') + '</div>';
+  // look ahead: which loose letters this would leave that the next orders need
+  const later = REQUESTS.slice(reqIndex + 1).map(r => r.word).join('');
+  if (later) {
+    const pool = {}; for (const w of die) for (const ch of w) pool[ch] = (pool[ch] || 0) + 1; pool[t.letter]--;
+    const need = {}; for (const ch of later) need[ch] = (need[ch] || 0) + 1;
+    for (const [k, v] of Object.entries(state.spare)) if (need[k]) need[k] = Math.max(0, need[k] - v);
+    const helps = Object.keys(pool).filter(k => pool[k] > 0 && need[k] > 0).sort();
+    s += '<div class="muted">' + (helps.length ? 'Leaves loose letters later orders need: ' + helps.join(' ') : 'Leaves no letters later orders need.') + '</div>';
+  }
   return s;
 }
 function whyLine(w) { const n = NEEDS[w]; if (!n) return ''; return '<div class="muted">' + (NEEDS_WHY[w] || '') + '</div>'; }
@@ -243,21 +254,29 @@ function takeTile(t) {
     }
     if (!replaying) A.loss(res.died.length); refreshShadows(3);
     const starved = res.died.filter(w => w !== t.word);
-    if (!replaying) toast(res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.'));
+    const note = res.died.map(w => FIELD[w]).find(Boolean);
+    if (!replaying) toast((res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.')) + (note ? ' ' + note : ''), note ? 5200 : 2200);
     updateLost();
   }
-  $('#undo').style.display = '';
+  $('#undo').style.display = ''; $('#refuse').style.display = 'none';
   if (slots.every(s => s.filled)) { if (replaying) { if (PUZZLE < 0) growTown(reqIndex); reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); } else later(900, requestDone); }
 }
 // Undo this request: reload and replay every move made before it (the game has no randomness)
 function keepQ() { return ['debug', 'still', 'lowq'].filter(k => Q.has(k)).map(k => '&' + k + '=1').join(''); }
 function modeParams() { return PUZZLE >= 0 ? 'small=' + (PUZZLE + 1) : HARD ? 'mode=hard' : 'mode=valley'; }
+const refused = [];
+function refuseRequest() {
+  if (busy || state.ending || moves.length > reqStartMove) return;
+  const r = REQUESTS[reqIndex]; refused.push(r.word);
+  toast('You said no. ' + (REFUSE[r.word] || 'The town goes without.'), 4200); A.nope();
+  busy = true; later(2200, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else if (PUZZLE >= 0) puzzleEnd(); else beginEnding(); });
+}
 function undoRequest() { if (busy || state.ending) return; location.href = location.pathname + '?' + modeParams() + '&moves=' + moves.slice(0, reqStartMove).join('.') + keepQ(); }
 const flying = [];
 function flyToSlot(t, slot) {
   const start = new THREE.Vector3(); t.mesh.getWorldPosition(start);
   const r = slot.el.getBoundingClientRect();
-  t.flying = true; flying.push({ t, slot, start, t0: performance.now(), sx: r.left + r.width / 2, sy: r.top + r.height / 2 });
+  t.flying = true; flying.push({ t, slot, start, t0: T, sx: r.left + r.width / 2, sy: r.top + r.height / 2 });
 }
 function requestDone() {
   const r = REQUESTS[reqIndex];
@@ -329,8 +348,9 @@ function showEnd(alive) {
   if (!best || mine.lost < best.lost || (mine.lost === best.lost && mine.kf && !best.kf)) { try { localStorage.setItem('wiak-best' + (HARD ? '-hard' : ''), JSON.stringify(mine)); } catch (e) {} best = null; } const kept = WORDS.map(d => d.w).filter(w => !lost.includes(w));
   const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
   const head = alive ? 'You kept the kingfisher.' : 'The kingfisher is gone.';
-  const sub = 'You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.';
-  $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The best path we have found loses ' + PAR + (alive ? '.' : ' and keeps the kingfisher.');
+  const made = REQUESTS.length - refused.length;
+  const sub = 'You lost ' + lost.length + ' of ' + WORDS.length + ' words to make ' + made + ' of the town\'s ' + REQUESTS.length + ' orders' + (refused.length ? ' (you said no to ' + refused.join(', ') + ')' : '') + '.';
+  $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The best path we have found that makes them all loses ' + PAR + (alive ? '.' : ' and keeps the kingfisher.');
   $('#again').textContent = lost.length > PAR || !alive ? 'Try again: lose fewer' : 'Play again';
   if (best) $('#end-sub').textContent += ' Your best: ' + best.lost + (best.kf ? ', kingfisher kept.' : '.');
   $('#end-words').innerHTML = WORDS.map(d => '<span class="' + (lost.includes(d.w) ? 'gone' : 'kept') + '" style="--c:' + d.col + '">' + d.w.toLowerCase() + '</span>').join(' ');
@@ -415,7 +435,7 @@ function frame(now) {
   }
   // flying tiles (they keep their instance while in the air)
   for (let i = flying.length - 1; i >= 0; i--) {
-    const f = flying[i]; const u = Math.min(1, (now - f.t0) / 650); const e = u * u * (3 - 2 * u);
+    const f = flying[i]; const u = Math.min(1, (T - f.t0) / 0.65); const e = u * u * (3 - 2 * u);
     // screen-space target -> a point 6 units in front of the camera
     const ndc = new THREE.Vector3((f.sx / window.innerWidth) * 2 - 1, -(f.sy / window.innerHeight) * 2 + 1, 0.5).unproject(camera);
     const dir = ndc.sub(camera.position).normalize(); const end = camera.position.clone().add(dir.multiplyScalar(6));
@@ -443,6 +463,7 @@ $('#hard').addEventListener('click', () => { HARD = true; REQUESTS = [...REQ6.sl
 $('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.reload(); });
 $('#undo').addEventListener('click', undoRequest);
+$('#refuse').addEventListener('click', refuseRequest);
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
 $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a>: ' + WORDS.filter(d => d.src === s.id).map(d => d.w.toLowerCase()).join(', ') + '</li>').join('');
 document.documentElement.classList.add('ready');

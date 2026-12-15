@@ -126,7 +126,7 @@ function animal(kind, R) {
     const perch = mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.6, 5), M('#5a4430')); perch.rotation.z = Math.PI / 2.4; perch.position.set(0, 0.5, 0); perch.userData.stay = true; perch.name = 'perch'; g.add(perch);
     const b = kingfisherModel(); b.name = 'kfbird'; b.position.set(0.2, 0.95, 0); g.add(b);
     let diveT = -1;
-    upd = (t, life, away, ctl) => { if (ctl && ctl.dive) { diveT = t; ctl.dive = 0; } let dive = Math.max(0, Math.sin(t * 0.7) - 0.92) * 12; if (diveT >= 0 && t - diveT < 2.4) { const u = (t - diveT) / 2.4; dive = Math.sin(u * Math.PI) * 1.6; b.position.z = Math.sin(u * Math.PI) * 0.4; } b.position.y = 0.95 - dive * 0.5 + away * 3; b.position.x = 0.2 + away * 6; b.rotation.z = -dive * 0.8; b.userData.wings.forEach((w, i) => w.rotation.x = (dive > 0 || away > 0 ? Math.sin(t * 40) * 0.8 : 0) * (i ? -1 : 1)); };
+    upd = (t, life, away, ctl) => { if (ctl && ctl.dive) { diveT = t; ctl.dive = 0; } let dive = Math.max(0, Math.sin(t * 0.7) - 0.92) * 12; if (diveT >= 0 && t - diveT < 2.4) { const u = (t - diveT) / 2.4; dive = Math.sin(u * Math.PI) * 1.6; b.position.z = Math.sin(u * Math.PI) * 0.4; } b.position.y = 0.95 - dive * 0.5 + away * 9; b.position.x = 0.2 + away * 3; b.rotation.z = -dive * 0.8; b.userData.wings.forEach((w, i) => w.rotation.x = (dive > 0 || away > 0 ? Math.sin(t * 40) * 0.8 : 0) * (i ? -1 : 1)); };
   } else if (kind === 'bird-wren') {
     const log = mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.0, 7), M('#6a5038')); log.rotation.z = Math.PI / 2; log.position.y = 0.15; log.userData.stay = true; g.add(log);
     const b = birdModel({ back: '#86562e', belly: '#cfa77c', brow: '#e2cfa8', bill: 0.07, billW: 0.014, tail: 0.11, cock: 1.15, size: 0.62, legs: '#b08a6a' }); b.position.set(0, 0.42, 0); g.add(b);
@@ -221,12 +221,12 @@ function misc(kind, R) {
 }
 
 // Merge every mesh of a static model into one mesh with vertex colours (one draw call per model).
-function mergeStatic(group) {
+function mergeStatic(group, filter = () => true) {
   group.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
   const pos = [], nor = [], col = []; const tmp = new THREE.Matrix4(), nm = new THREE.Matrix3();
   group.traverse(o => {
-    if (!o.isMesh || o.material.transparent || o.material.map) return;
+    if (!o.isMesh || o.material.transparent || o.material.map || o.userData.merged || o.userData.isMerged || !filter(o)) return;
     let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     if (o.material.flatShading) { g.deleteAttribute('normal'); g.computeVertexNormals(); }
     tmp.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(tmp);
@@ -234,10 +234,11 @@ function mergeStatic(group) {
     for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(c.r, c.g, c.b); }
     o.userData.merged = true;
   });
+  if (!pos.length) return null;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
-  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true;
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.isMerged = true;
   // drop the merged originals, keep anything that was skipped (transparent or textured)
   const kill = []; group.traverse(o => { if (o.userData.merged) kill.push(o); }); kill.forEach(o => o.parent.remove(o));
   group.add(m); return m;
@@ -252,8 +253,8 @@ export function buildCreature(word, kind, seed) {
   else if (['bird-kingfisher', 'bird-wren', 'bird-magpie', 'bird-lark', 'bird-heron', 'otter', 'fish', 'newt', 'cygnet', 'adder'].includes(kind)) c = animal(kind, R);
   else c = misc(kind, R);
   const mobile = /^(bird-|otter|fish|newt|cygnet|adder)/.test(kind) || kind === 'nectar';
-  let merged = null;
-  if (!mobile) { merged = mergeStatic(c.g); c.update = () => {}; }
+  let merged = null, leavesM = null;
+  if (!mobile) { leavesM = mergeStatic(c.g, o => o.userData.leaf); merged = mergeStatic(c.g); c.update = () => {}; }
   const ctrl = {
     group: c.g, kind, life: 1, away: 0, dead: false, mobile,
     update(t, dt) {
@@ -264,7 +265,10 @@ export function buildCreature(word, kind, seed) {
         const ca = merged.geometry.attributes.color; if (!this.orig) this.orig = ca.array.slice();
         const k = 1 - this.life; const o = this.orig, a = ca.array;
         for (let i = 0; i < a.length; i += 3) { const l = (o[i] * 0.3 + o[i + 1] * 0.59 + o[i + 2] * 0.11); a[i] = o[i] + (l * 0.9 + 0.08 - o[i]) * k; a[i + 1] = o[i + 1] + (l * 0.85 + 0.06 - o[i + 1]) * k; a[i + 2] = o[i + 2] + (l * 0.75 + 0.04 - o[i + 2]) * k; }
-        ca.needsUpdate = true; merged.scale.set(1, 0.6 + 0.4 * this.life, 1);
+        ca.needsUpdate = true;
+        if (leavesM) { const la = leavesM.geometry.attributes.color; if (!this.lorig) this.lorig = la.array.slice(); const lo = this.lorig, lb = la.array; for (let i = 0; i < lb.length; i += 3) { lb[i] = lo[i] + (0.55 - lo[i]) * k; lb[i + 1] = lo[i + 1] + (0.42 - lo[i + 1]) * k; lb[i + 2] = lo[i + 2] + (0.25 - lo[i + 2]) * k; } la.needsUpdate = true;
+          const fall = Math.max(0, (k - 0.35) / 0.65); leavesM.scale.setScalar(Math.max(0.001, 1 - fall)); leavesM.position.y = -fall * 1.2; }
+        else merged.scale.set(1, 0.6 + 0.4 * this.life, 1);
         if (this.life <= 0) this.life = -1;
       }
       if (mobile && this.away > 1.1) for (const ch of c.g.children) if (!ch.userData.stay) ch.visible = false;

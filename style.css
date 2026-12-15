@@ -79,3 +79,5 @@ button.link:hover { background: none; color: #2b2620; }
 #undo:hover { background: #fff; }
 #end .card { padding: 24px 30px; } #end h2 { font-size: 30px; } #end-sub { font-size: 16px; margin-bottom: 12px; } #end-words { font-size: 13px; line-height: 1.75; margin-bottom: 10px; } #end .fact { font-size: 13px; margin: 6px 0; } #end .theme { margin: 10px 0 12px; }
 @media (max-width: 640px) { #undo { left: auto; right: 10px; bottom: 40px; font-size: 12px; } }
+#refuse { pointer-events: auto; position: fixed; left: 170px; bottom: 14px; font-size: 14px; padding: 7px 12px; background: rgba(247,241,227,0.92); color: #7a2e1e; border: 1px solid #c9bea8; }
+@media (max-width: 640px) { #refuse { left: auto; right: 10px; bottom: 76px; font-size: 12px; } }

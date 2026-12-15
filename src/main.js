@@ -2,7 +2,8 @@
 import * as THREE from '../vendor/three.module.js';
 import { buildWorld, setupLight, heightAt, WATER_Y, TOWN, buildGrowth } from './world.js';
 import { buildCreature } from './creatures.js';
-import { WORDS, REQUESTS as REQ6, NEEDS_WHY, SOURCES, PAR as PAR6, CELEBRITY_REQ, PAR_HARD } from './data.js';
+import { WORDS, REQUESTS as REQ6, NEEDS_WHY, SOURCES, PAR as PAR6, CELEBRITY_REQ, PAR_HARD, LEVELS, EXTRA_REQ, GUPTA } from './data.js';
+let PUZZLE = -1; // index into LEVELS when playing a small valley
 let HARD = false; let REQUESTS = REQ6; let PAR = PAR6;
 import { NEEDS, newState, wouldDie, take, letterCount } from './rules.js';
 import * as A from './audio.js';
@@ -140,9 +141,18 @@ function faceRows() { for (const w of Object.values(wordObjs)) { w.row.rotation.
 let state = null; let reqIndex = 0; let slots = []; let busy = false;
 const lostLog = [];
 function startGame() {
-  state = newState(WORDS.map(d => d.w)); reqIndex = 0; lostLog.length = 0;
-  for (const t of tiles) { t.state = 'alive'; t.mesh.visible = true; t.col.set('#ffffff'); t.mesh.position.copy(t.base); }
-  for (const w of Object.values(wordObjs)) { w.creature.dead = false; }
+  const lv = PUZZLE >= 0 ? LEVELS[PUZZLE] : null;
+  const valley = lv ? lv.pool : WORDS.map(d => d.w);
+  state = newState(valley); reqIndex = 0; lostLog.length = 0;
+  if (lv) { REQUESTS = lv.reqs.map(w => REQ6.find(r => r.word === w) || EXTRA_REQ[w]); PAR = lv.par; }
+  for (const t of tiles) { t.state = 'alive'; t.mesh.visible = valley.includes(t.word); t.col.set('#ffffff'); t.mesh.position.copy(t.base); }
+  for (const w of Object.values(wordObjs)) { w.creature.dead = false; const on = valley.includes(w.def.w); w.row.visible = on; w.creature.group.visible = on; }
+  if (lv) { // frame the small valley
+    const xs = lv.pool.map(w => wordObjs[w].def.x), zs = lv.pool.map(w => wordObjs[w].def.z);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const span = Math.max(Math.max(...xs) - Math.min(...xs) + 8, (Math.max(...zs) - Math.min(...zs) + 6) * 1.6);
+    CAM.wantTarget.set(cx, 0, cz + 0.8); CAM.wantDist = Math.max(22, Math.min(50, span * 1.25)) * (PHONE ? 1.4 : Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.0; CAM.wantYaw = 0;
+  }
   showRequest();
 }
 // the fewest words that can pay this request from where the valley is now (searches sets of up to 5 words)
@@ -172,7 +182,9 @@ function showRequest() {
   const box = $('#slots'); box.innerHTML = '';
   for (const s of slots) { const d = document.createElement('div'); d.className = 'slot'; d.dataset.ch = s.ch; d.textContent = ''; box.appendChild(d); s.el = d; }
   $('#toast').classList.remove('show');
-  $('#req-note').textContent = (r.note ? r.note + ' ' : '') + (HARD ? '' : reqFewest === 0 ? 'The letters are lying loose. This one is free.' : reqFewest === Infinity ? '' : 'Fewest it can cost now: ' + reqFewest + (reqFewest === 1 ? ' word.' : ' words.'));
+  const lvh = PUZZLE >= 0 && reqIndex === 0 ? LEVELS[PUZZLE].hint + ' ' : '';
+  $('#req-count').textContent = PUZZLE >= 0 ? 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '') : $('#req-count').textContent;
+  $('#req-note').textContent = lvh + (r.note ? r.note + ' ' : '') + (HARD ? '' : reqFewest === 0 ? 'The letters are lying loose. This one is free.' : reqFewest === Infinity ? '' : 'Fewest it can cost now: ' + reqFewest + (reqFewest === 1 ? ' word.' : ' words.'));
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
 }
@@ -236,12 +248,30 @@ function flyToSlot(t, slot) {
 }
 function requestDone() {
   const r = REQUESTS[reqIndex];
-  $('#req').classList.add('done'); A.done(); growTown(reqIndex);
+  $('#req').classList.add('done'); A.done(); if (PUZZLE < 0) growTown(reqIndex);
   const cost = state.lost.length - reqStartLost;
   toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.'), 3600);
   busy = true;
-  later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); });
+  later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else if (PUZZLE >= 0) puzzleEnd(); else beginEnding(); });
 }
+
+// ---------- small valleys ----------
+function puzzleEnd() {
+  const lv = LEVELS[PUZZLE]; const lost = state.lost.length; const key = 'wiak-p' + PUZZLE;
+  let best = null; try { best = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (best === null || lost < best) { try { localStorage.setItem(key, JSON.stringify(lost)); } catch (e) {} best = lost; }
+  $('#req').classList.remove('show'); clearTimeout(toastT); $('#toast').classList.remove('show'); setHover(null);
+  $('#p-head').textContent = lost <= lv.par ? 'The fewest possible.' : 'You lost ' + lost + '.';
+  $('#p-sub').textContent = lv.name + ': you lost ' + lost + (lost === 1 ? ' word' : ' words') + '. The fewest any order can lose here is ' + lv.par + '. Taking the word with the most letters you need loses ' + lv.greedy + '.' + (best < lost ? ' Your best: ' + best + '.' : '');
+  $('#p-next').textContent = PUZZLE + 1 < LEVELS.length ? 'Next small valley' : 'Now the whole valley';
+  $('#puzzle-end').classList.add('show');
+}
+$('#p-retry').addEventListener('click', () => { $('#puzzle-end').classList.remove('show'); startGame(); });
+$('#p-next').addEventListener('click', () => { $('#puzzle-end').classList.remove('show'); if (PUZZLE + 1 < LEVELS.length) { PUZZLE++; startGame(); } else { PUZZLE = -1; REQUESTS = REQ6; PAR = PAR6; CAM.wantTarget.copy(HOME); resize(); startGame(); } });
+function startPuzzles() { PUZZLE = 0; $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#hud').classList.add('show'); A.audioOn(); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
+$('#puzzles').addEventListener('click', startPuzzles);
+$('#end-puzzles').addEventListener('click', () => { location.href = location.pathname + '?small=1'; });
+if (Q.has('small')) setTimeout(startPuzzles, 50);
 
 // ---------- ending ----------
 function beginEnding() {

@@ -81,3 +81,108 @@ export const PAR = 11;
 // Harder valley: the same six plus CELEBRITY, and no "fewest it can cost" hints. Best path found: 12 (tools/solver-output.txt, P7c).
 export const CELEBRITY_REQ = { word: 'CELEBRITY', who: 'The village fete', want: 'needs a CELEBRITY.', done: 'A celebrity opens the fete.' };
 export const PAR_HARD = 12;
+
+// Small valleys (puzzle mode). par = the fewest words any order can lose, found by trying every minimal way to pay
+// every order in turn (tools/levels.cjs, exhaustive). greedy = a player who always takes from the word with the most
+// of the missing letters.
+export const LEVELS = [
+ {
+  "name": "The pond",
+  "reqs": [
+   "BLOG"
+  ],
+  "pool": [
+   "MAGPIE",
+   "BLUEBELL",
+   "MINNOW",
+   "OTTER",
+   "HERON"
+  ],
+  "par": 3,
+  "greedy": 5,
+  "hint": "Some words feed others. Hover before you take."
+ },
+ {
+  "name": "The copse",
+  "reqs": [
+   "CHATROOM"
+  ],
+  "pool": [
+   "HAZEL",
+   "CATKIN",
+   "WILLOW",
+   "LARK",
+   "MISTLETOE",
+   "COWSLIP"
+  ],
+  "par": 4,
+  "greedy": 5,
+  "hint": "Catkins are hazel and willow flowers. Mistletoe needs a tree."
+ },
+ {
+  "name": "Two orders",
+  "reqs": [
+   "BLOG",
+   "CHATROOM"
+  ],
+  "pool": [
+   "MAGPIE",
+   "ACORN",
+   "NECTAR",
+   "BUTTERCUP",
+   "OTTER",
+   "COWSLIP",
+   "BEECH"
+  ],
+  "par": 5,
+  "greedy": 7,
+  "hint": "A dead word leaves its letters in the grass. Plan for the next order."
+ },
+ {
+  "name": "The river",
+  "reqs": [
+   "VOICEMAIL",
+   "BLOG"
+  ],
+  "pool": [
+   "MINNOW",
+   "KINGFISHER",
+   "OTTER",
+   "HERON",
+   "CLOVER",
+   "BLACKBERRY",
+   "DANDELION",
+   "MAGPIE"
+  ],
+  "par": 4,
+  "greedy": 7,
+  "hint": "You can keep the kingfisher."
+ },
+ {
+  "name": "The heath",
+  "reqs": [
+   "ATTACHMENT",
+   "CHATROOM"
+  ],
+  "pool": [
+   "HEATHER",
+   "ADDER",
+   "MISTLETOE",
+   "PASTURE",
+   "MINNOW",
+   "OTTER",
+   "MAGPIE",
+   "CONKER",
+   "BUTTERCUP"
+  ],
+  "par": 6,
+  "greedy": 8,
+  "hint": ""
+ }
+];
+export const EXTRA_REQ = {
+  CHATROOM: { word: 'CHATROOM', who: 'The youth club', want: 'wants a CHATROOM.', done: 'Everyone is in the chatroom.' },
+};
+// "We are limited by how big the dictionary can be – little hands must be able to handle it." Vineeta Gupta, head of
+// children's dictionaries at OUP, quoted in the Daily Telegraph via the Christian Science Monitor, 9 Feb 2009.
+export const GUPTA = 'We are limited by how big the dictionary can be – little hands must be able to handle it.';

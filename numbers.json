@@ -12,5 +12,20 @@
  "children_age": 7,
  "source": "tools/solver-output.txt (P6), src/data.js",
  "hard_requests": 7,
- "hard_best_path_found_lost": 12
+ "hard_best_path_found_lost": 12,
+ "small_valleys_par": [
+  3,
+  4,
+  5,
+  4,
+  6
+ ],
+ "small_valleys_greedy": [
+  5,
+  5,
+  7,
+  7,
+  8
+ ],
+ "dictionary_words": 10000
 }

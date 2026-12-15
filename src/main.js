@@ -46,6 +46,7 @@ function resize() {
   scene.fog.near = CAM.wantDist + 10; scene.fog.far = CAM.wantDist + 70;
   if (!resized) { CAM.dist = CAM.wantDist; resized = true; }
   camera.updateProjectionMatrix();
+  if (state && !state.ending && PUZZLE >= 0 && LEVELS[PUZZLE]) fitLevel(LEVELS[PUZZLE]);
 }
 let endDist = 20; let PHONE = false; let resized = false;
 
@@ -136,7 +137,7 @@ function syncTiles() {
   for (const t of tiles) { inst.setMatrixAt(t.idx, (t.state === 'used' && !t.flying) || !t.mesh.visible || !t.mesh.parent.visible ? _zero : t.mesh.matrixWorld); inst.setColorAt(t.idx, t.col); }
   inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
 }
-function faceRows() { const rs = PUZZLE >= 0 ? 1.25 : 1.12; for (const w of Object.values(wordObjs)) { w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; w.row.scale.setScalar(rs); } }
+function faceRows() { const rs = PUZZLE >= 0 ? 1.25 : 1.12; for (const w of Object.values(wordObjs)) { w.row.rotation.order = 'YXZ'; w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; w.row.scale.setScalar(rs); } }
 
 // ---------- game state ----------
 let state = null; let reqIndex = 0; let slots = []; let busy = false;
@@ -148,20 +149,31 @@ function startGame() {
   if (lv) { REQUESTS = lv.reqs.map(w => REQ6.find(r => r.word === w) || EXTRA_REQ[w]); PAR = lv.par; }
   for (const t of tiles) { t.state = 'alive'; t.mesh.visible = valley.includes(t.word); t.col.set('#ffffff'); t.mesh.position.copy(t.base); }
   for (const w of Object.values(wordObjs)) { w.creature.dead = false; const on = valley.includes(w.def.w); w.row.visible = on; w.creature.group.visible = on; }
-  if (lv) { // frame the small valley
-    const xs = lv.pool.map(w => wordObjs[w].def.x), zs = lv.pool.map(w => wordObjs[w].def.z);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-    // fit: grow the distance until every word row (both ends) and creature is inside the safe frame
-    const pts = []; for (const w of lv.pool) { const o = wordObjs[w]; const half = (o.def.w.length * (TILE_W + GAP)) / 2 * 1.25; o.row.updateMatrixWorld(true);
-      for (const sx of [-half, half]) pts.push(new THREE.Vector3(o.def.x + sx, o.row.position.y - 0.6, o.def.z + 1.25)); }
-    CAM.pitch = CAM.wantPitch = 0.92; CAM.yaw = CAM.wantYaw = 0; CAM.target.set(cx, 0, cz + 0.6); CAM.wantTarget.copy(CAM.target);
-    const top = PHONE ? 0.26 : 0.19, bottom = 0.91, side = 0.04;
-    for (let d = 14; d < 70; d += 1) { CAM.dist = CAM.wantDist = d; placeCamera(10); camera.updateMatrixWorld(true);
-      const ok = pts.every(p => { const v = p.clone().project(camera); const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2; return sx > side && sx < 1 - side && sy > top && sy < bottom; });
-      if (ok) break; }
-  }
+  if (lv) fitLevel(lv);
   refreshShadows(1); renderer.shadowMap.needsUpdate = true;
   showRequest();
+}
+// frame a small valley: grow the distance until every word row (both ends) is inside the safe frame
+function fitLevel(lv) {
+  const xs = lv.pool.map(w => wordObjs[w].def.x), zs = lv.pool.map(w => wordObjs[w].def.z);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+  const top = PHONE ? 0.2 : 0.19, bottom = PHONE ? 0.9 : 0.91, side = PHONE ? 0.02 : 0.04;
+  // on a phone also try looking across the river (rows still face the camera) and keep whichever view is closer
+  const views = PHONE ? [[1.0, 0], [1.0, -Math.PI / 2]] : [[0.92, 0]];
+  let best = null;
+  for (const [pitch, yaw] of views) {
+    CAM.pitch = CAM.wantPitch = pitch; CAM.yaw = CAM.wantYaw = yaw; CAM.target.set(cx, 0, cz + 0.6); CAM.wantTarget.copy(CAM.target);
+    const rx = Math.cos(yaw), rz = -Math.sin(yaw), fx = Math.sin(yaw), fz = Math.cos(yaw); // screen right and toward the camera
+    const pts = []; for (const w of lv.pool) { const o = wordObjs[w]; const half = (o.def.w.length * (TILE_W + GAP)) / 2 * 1.15;
+      for (const s of [-half, half]) pts.push(new THREE.Vector3(o.def.x + s * rx + 1.25 * fx, o.row.position.y - 0.6, o.def.z + s * rz + 1.25 * fz)); }
+    let d = 14;
+    for (; d < 140; d += 1) { CAM.dist = CAM.wantDist = d; placeCamera(10); camera.updateMatrixWorld(true);
+      const ok = pts.every(p => { const v = p.clone().project(camera); const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2; return sx > side && sx < 1 - side && sy > top && sy < bottom; });
+      if (ok) break; }
+    if (!best || d < best[2]) best = [pitch, yaw, d];
+  }
+  CAM.pitch = CAM.wantPitch = best[0]; CAM.yaw = CAM.wantYaw = best[1]; CAM.dist = CAM.wantDist = best[2]; placeCamera(10);
+  scene.fog.near = CAM.dist + 10; scene.fog.far = CAM.dist + 70;
 }
 // the fewest words that can pay this request from where the valley is now (searches sets of up to 5 words)
 function fewestNow(word) {
@@ -467,7 +479,7 @@ function frame(now) {
 resize(); requestAnimationFrame(frame);
 
 // ---------- screens ----------
-$('#hard').addEventListener('click', () => { HARD = true; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)]; PAR = PAR_HARD; $('#begin').click(); });
+$('#hard').addEventListener('click', () => { HARD = true; PUZZLE = -1; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)]; PAR = PAR_HARD; startWhole(); });
 function startWhole() { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
 $('#begin').addEventListener('click', () => { if (!Q.get('mode')) { startPuzzles(0); return; } A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.reload(); });
@@ -482,6 +494,7 @@ if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Tap a let
 if (DEBUG) {
   window.__perf = (n = 30) => { const gl = renderer.getContext(); gl.finish(); const ts = []; const t0 = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(scene, camera); gl.finish(); ts.push(Math.round(performance.now() - a)); } return { ts: ts.join(','), err: gl.getError(), progs: renderer.info.programs.length, msPerFrame: (performance.now() - t0) / n, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, w: renderer.domElement.width, h: renderer.domElement.height }; };
   window.__game = {
+    cam: CAM,
     screenOf(word, i) { const t = wordObjs[word].tiles[i]; const v = new THREE.Vector3(); t.mesh.getWorldPosition(v); v.project(camera); return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight }; },
     pickAt(x, y) { const t = pick(x, y); return t ? t.word + ':' + t.i : null; },
     tilesInfo() { return tiles.map(t => ({ word: t.word, i: t.i, letter: t.letter, state: t.state })); },

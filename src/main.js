@@ -156,6 +156,7 @@ function fewestNow(word) {
   for (let size = 1; size <= 5 && size < best; size++) {
     const idx = []; (function rec(start) { if (performance.now() > tEnd) return; if (idx.length === size) { const [ok, cost] = covers(idx.map(i => cands[i])); if (ok) best = Math.min(best, cost); return; } for (let i = start; i < n; i++) { idx.push(i); rec(i + 1); idx.pop(); } })(0);
   }
+  if (performance.now() > tEnd) return Infinity; // ran out of time: claim nothing
   return best;
 }
 function starveAll(dead) { let ch = true; while (ch) { ch = false; for (const w of state.valley) { if (dead.has(w)) continue; const nd = (NEEDS[w] || []).filter(x => state.valley.includes(x)); if (nd.length && nd.every(x => dead.has(x))) { dead.add(w); ch = true; } } } return [...dead]; }
@@ -236,7 +237,7 @@ function requestDone() {
   $('#req').classList.add('done'); A.done(); growTown(reqIndex);
   const cost = state.lost.length - reqStartLost;
   if (r.note) later(3700, () => toast(r.note, 5200));
-  toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.'), 3600);
+  toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.'), 3600);
   busy = true;
   later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); });
 }

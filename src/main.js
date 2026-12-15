@@ -152,9 +152,9 @@ function fewestNow(word) {
   const covers = set => { let pool = { ...spare }; const dead = new Set(state.valley.filter(w => !state.alive.has(w))); for (const w of set) dead.add(w);
     const all = starveAll(dead); for (const w of all) if (state.alive.has(w)) for (const [k, v] of Object.entries(letterCount(w))) pool[k] = (pool[k] || 0) + v;
     return [Object.entries(need).every(([k, v]) => (pool[k] || 0) >= v), all.filter(w => state.alive.has(w)).length]; };
-  let best = Infinity; const n = cands.length;
+  let best = Infinity; const n = cands.length; const tEnd = performance.now() + 350;
   for (let size = 1; size <= 5 && size < best; size++) {
-    const idx = []; (function rec(start) { if (idx.length === size) { const [ok, cost] = covers(idx.map(i => cands[i])); if (ok) best = Math.min(best, cost); return; } for (let i = start; i < n; i++) { idx.push(i); rec(i + 1); idx.pop(); } })(0);
+    const idx = []; (function rec(start) { if (performance.now() > tEnd) return; if (idx.length === size) { const [ok, cost] = covers(idx.map(i => cands[i])); if (ok) best = Math.min(best, cost); return; } for (let i = start; i < n; i++) { idx.push(i); rec(i + 1); idx.pop(); } })(0);
   }
   return best;
 }
@@ -169,7 +169,7 @@ function showRequest() {
   $('#req-who').innerHTML = r.who + ' ' + r.want.replace(r.word, '<b>' + r.word + '</b>');
   const box = $('#slots'); box.innerHTML = '';
   for (const s of slots) { const d = document.createElement('div'); d.className = 'slot'; d.dataset.ch = s.ch; d.textContent = ''; box.appendChild(d); s.el = d; }
-  $('#req-note').textContent = '';
+  $('#req-note').textContent = reqFewest === 0 ? 'The letters are lying loose. This one is free.' : reqFewest === Infinity ? '' : 'Fewest it can cost now: ' + reqFewest + (reqFewest === 1 ? ' word.' : ' words.');
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
 }

@@ -17,6 +17,7 @@ button:hover { background: #4a3e30; }
 #hud.fade #lost, #hud.fade #hint { opacity: 0; transition: opacity 1s; }
 #req { pointer-events: none; margin-top: 12px; background: rgba(247,241,227,0.93); border-radius: 6px; padding: 9px 18px 10px; box-shadow: 0 6px 24px rgba(40,30,10,0.14); text-align: center; opacity: 0; transform: translateY(-10px); transition: all 0.5s; }
 #req.show { opacity: 1; transform: none; }
+.direct #title { display: none; }
 #req.show.peek { opacity: 0.16; transition: opacity 0.2s; } /* see the words under the card */
 #req.done { background: rgba(232,244,226,0.95); }
 #req-count { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
@@ -28,11 +29,11 @@ button:hover { background: #4a3e30; }
 @keyframes pop { from { transform: scale(1.35); } to { transform: none; } }
 #req-note { font-size: 13px; color: var(--muted); max-width: 520px; margin: 8px auto 0; }
 #req-note:empty { display: none; }
-#lost { position: fixed; right: 16px; top: 14px; text-align: right; max-width: 280px; }
+#lost { position: fixed; right: 16px; top: 14px; text-align: right; max-width: 250px; }
 #lost-n { font-size: 15px; color: #6a5a48; }
 #lost-list { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; margin-top: 5px; }
 #lost-list .more { text-decoration: none; }
-#lost-list span { font-size: 12px; letter-spacing: 0.05em; padding: 2px 6px; border-radius: 3px; background: rgba(120,110,95,0.18); color: #6a5f50; text-decoration: line-through; text-decoration-color: var(--c); }
+#lost-list span { font-size: 11px; letter-spacing: 0.04em; padding: 1px 5px; border-radius: 3px; background: rgba(120,110,95,0.18); color: #6a5f50; text-decoration: line-through; text-decoration-color: var(--c); }
 #mute { pointer-events: auto; position: fixed; left: 16px; top: 16px; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 18px; background: rgba(247,241,227,0.9); color: var(--ink); }
 #mute.off { opacity: 0.45; text-decoration: line-through; }
 #hint { position: fixed; bottom: 16px; left: 0; right: 0; text-align: center; font-size: 15px; color: #5a5040; text-shadow: 0 1px 0 rgba(255,255,255,0.6); }

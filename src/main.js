@@ -203,7 +203,7 @@ function showRequest() {
   for (const s of slots) { const d = document.createElement('div'); d.className = 'slot'; d.dataset.ch = s.ch; d.textContent = ''; box.appendChild(d); s.el = d; }
   $('#toast').classList.remove('show');
   const lvh = PUZZLE >= 0 && reqIndex === 0 ? LEVELS[PUZZLE].hint + ' ' : '';
-  $('#req-count').textContent = PUZZLE >= 0 ? 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '') : $('#req-count').textContent;
+  $('#req-count').textContent = PUZZLE >= 0 ? (PHONE ? (PUZZLE + 1) + '/' + LEVELS.length + ' ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + '/' + REQUESTS.length : '') : 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '')) : $('#req-count').textContent;
   const parLine = PUZZLE >= 0 && reqIndex === 0 ? 'Fewest possible here: ' + LEVELS[PUZZLE].par + ' words. ' : '';
   $('#req-note').textContent = lvh + parLine + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
   const next = REQUESTS.slice(reqIndex + 1).map(x => x.word);
@@ -237,7 +237,7 @@ function tipFor(t) {
   let s = 'Take the <b>' + t.letter + '</b> from <b>' + t.word + '</b>?';
   s += '<div class="cost">' + [t.word + ' dies', ...die.filter(w => w !== t.word).map(w => w + ' starves')].join(' · ') + '</div>';
   // look ahead: which loose letters this would leave that the next orders need
-  const later = REQUESTS.slice(reqIndex + 1).map(r => r.word).join('');
+  const later = PUZZLE >= 0 ? REQUESTS.slice(reqIndex + 1).map(r => r.word).join('') : '';
   if (later) {
     const pool = {}; for (const w of die) for (const ch of w) pool[ch] = (pool[ch] || 0) + 1; pool[t.letter]--;
     const need = {}; for (const ch of later) need[ch] = (need[ch] || 0) + 1;
@@ -355,7 +355,17 @@ function answer(found) {
     $('#ask-sub').textContent = alive ? 'It is still here.' : (kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + REQUESTS[kfLoss.request].word + '.' : 'You took its ' + kfLoss.letter + ' for the ' + REQUESTS[kfLoss.request].word + '.');
     $('#ask').classList.add('show');
   });
-  later(9200, () => { $('#ask').classList.remove('show'); $('#ask').style.display = 'none'; showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.1; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
+  // the good path still costs something: the child asks about one more word you spent
+  const SECOND = ['BLUEBELL', 'HERON', 'OTTER', 'LARK', 'ADDER', 'MAGPIE', 'WREN', 'CYGNET', 'NEWT', 'BEECH', 'SYCAMORE', 'HAZEL', 'WILLOW', 'ASH', 'COWSLIP', 'VIOLET', 'HEATHER', 'DANDELION', 'BUTTERCUP', 'CLOVER', 'FERN', 'IVY', 'MISTLETOE', 'BLACKBERRY', 'CONKER', 'ACORN', 'CATKIN', 'MINNOW', 'PASTURE', 'NECTAR'];
+  const second = alive ? SECOND.map(w => lostLog.find(l => l.word === w)).find(Boolean) : null;
+  let endAt = 9200;
+  if (second) {
+    endAt = 16800; const so = wordObjs[second.word]; const sx = so.def.x, sz = so.def.z; const lc = second.word.toLowerCase();
+    later(7000, () => { $('#ask').classList.remove('show'); CAM.wantTarget.set(sx, heightAt(sx, sz) + 0.8, sz + 0.4); CAM.wantDist = endDist = 7; CAM.wantPitch = 0.42; CAM.wantYaw = 0.2; });
+    later(7600, () => { $('#ask-q').textContent = 'And what is ' + (/^[AEIOU]/.test(second.word) ? 'an ' : 'a ') + lc + '?'; $('#ask-sub').textContent = ''; $('#ask').classList.add('show'); });
+    later(10600, () => { $('#ask-q').textContent = 'There was one here.'; $('#ask-sub').textContent = second.starved ? 'It starved when ' + second.by + ' died for the ' + REQUESTS[second.request].word + '.' : 'You took its ' + second.letter + ' for the ' + REQUESTS[second.request].word + '.'; });
+  }
+  later(endAt, () => { $('#ask').classList.remove('show'); $('#ask').style.display = 'none'; showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.1; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
 }
 
 // timers that also advance in the test harness's stepped clock
@@ -402,7 +412,7 @@ let drag = null;
 canvas.addEventListener('pointermove', e => {
   { const rq = $('#req'); const rr = rq.getBoundingClientRect(); rq.classList.toggle('peek', e.pointerType === 'mouse' && e.clientX > rr.left - 8 && e.clientX < rr.right + 8 && e.clientY < rr.bottom + 8); }
   if (drag) {
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true; setHover(null);
     if (PHONE || drag.pan) { const s = CAM.dist / 900; CAM.wantTarget.x = Math.max(-13, Math.min(13, drag.tx - dx * s)); CAM.wantTarget.z = Math.max(-8, Math.min(7, drag.tz - dy * s * 1.4)); }
     else CAM.wantYaw = Math.max(-0.45, Math.min(0.45, drag.yaw - dx * 0.004));
     return;
@@ -484,7 +494,7 @@ resize(); requestAnimationFrame(frame);
 $('#hard').addEventListener('click', () => { HARD = true; PUZZLE = -1; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)]; PAR = PAR_HARD; startWhole(); });
 function startWhole() { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
 $('#begin').addEventListener('click', () => { if (!Q.get('mode')) { startPuzzles(0); return; } A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
-$('#again').addEventListener('click', () => { location.reload(); });
+$('#again').addEventListener('click', () => { location.href = location.pathname + '?' + modeParams() + keepQ(); });
 $('#undo').addEventListener('click', undoRequest);
 
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });

@@ -50,7 +50,10 @@ if (!TAG.startsWith('small')) {
 await step(60); await shot('ask');
 const kfAlive = await p.evaluate(() => window.__game.state.alive.has('KINGFISHER'));
 if (kfAlive) await p.evaluate(() => window.__game.showKingfisher());
-await step(220); await shot('answer'); await step(160); await shot('end'); }
+const askText = () => p.evaluate(() => document.querySelector('#ask-q').innerText + ' / ' + document.querySelector('#ask-sub').innerText);
+await step(kfAlive ? 80 : 255); log.push('ask: ' + await askText()); await shot('answer');
+if (kfAlive) { await step(90); log.push('ask2: ' + await askText()); await shot('second'); await step(65); log.push('ask3: ' + await askText()); await shot('second-answer'); await step(140); } else await step(160);
+await shot('end'); }
 log.push('end text: ' + (await p.evaluate(() => document.querySelector('#end .card').innerText.slice(0, 300))).replace(/\n/g, ' / '));
 writeFileSync(OUT + '/' + TAG + '-log.txt', log.join('\n')); console.log(log.join('\n'));
 await b.close(); srv.close();

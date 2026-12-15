@@ -79,36 +79,81 @@ function birdBody(c1, c2, size = 1, beak = '#2a2a2a', tail = 0.2) {
   b.userData.wings = [wL, wR]; return b;
 }
 
+// the hero: a proper kingfisher (big head, dagger bill, cobalt back with a bright cyan stripe, orange breast, white throat)
+function kingfisherModel() {
+  const k = new THREE.Group();
+  const S = (r, c, sx = 1, sy = 1, sz = 1, smooth = true) => { const m = mesh(new THREE.SphereGeometry(r, 18, 14), M(c, { flatShading: !smooth, roughness: 0.45 })); m.scale.set(sx, sy, sz); return m; };
+  const blue = '#1690c8', cyan = '#3fd8f2', orange = '#e8702a', white = '#f4efe2';
+  const body = S(0.16, blue, 1.25, 0.95, 0.92); body.position.set(0, 0, 0); k.add(body);
+  const breast = S(0.145, orange, 1.05, 0.9, 0.86); breast.position.set(0.04, -0.045, 0); k.add(breast);
+  const stripe = S(0.06, cyan, 2.6, 0.5, 0.6); stripe.position.set(-0.05, 0.12, 0); k.add(stripe);
+  const head = S(0.125, blue, 1.05, 0.98, 0.95); head.position.set(0.17, 0.12, 0); k.add(head);
+  const cheek = S(0.055, orange, 1.3, 0.8, 0.5); cheek.position.set(0.2, 0.1, 0.085); k.add(cheek); const cheek2 = cheek.clone(); cheek2.position.z *= -1; k.add(cheek2);
+  const throat = S(0.05, white, 1.2, 0.9, 0.8); throat.position.set(0.24, 0.05, 0); k.add(throat);
+  const neck = S(0.035, white, 1.2, 1, 0.6); neck.position.set(0.14, 0.12, 0.1); k.add(neck); const neck2 = neck.clone(); neck2.position.z *= -1; k.add(neck2);
+  const bill = mesh(new THREE.ConeGeometry(0.03, 0.24, 10), M('#1a1612', { flatShading: false, roughness: 0.3 })); bill.rotation.z = -Math.PI / 2; bill.position.set(0.39, 0.1, 0); k.add(bill);
+  for (const z of [0.07, -0.07]) { const e = mesh(new THREE.SphereGeometry(0.02, 10, 8), M('#0a0a0a', { flatShading: false, roughness: 0.1 })); e.position.set(0.25, 0.155, z); k.add(e); const hl = mesh(new THREE.SphereGeometry(0.006, 6, 5), M('#ffffff', { flatShading: false })); hl.position.set(0.262, 0.163, z * 1.15); k.add(hl); }
+  const wingG = (z) => { const w = S(0.11, '#127bb0', 1.5, 0.45, 0.55); w.position.set(-0.04, 0.05, z); w.rotation.z = 0.15; return w; };
+  const wL = wingG(0.1), wR = wingG(-0.1); k.add(wL, wR);
+  const tail = mesh(new THREE.BoxGeometry(0.16, 0.025, 0.08), M('#0f6fa0', { flatShading: false })); tail.position.set(-0.24, -0.01, 0); tail.rotation.z = 0.25; k.add(tail);
+  for (const z of [0.04, -0.04]) { const f = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 5), M('#d8402a', { flatShading: false })); f.position.set(0.02, -0.17, z); k.add(f); }
+  k.userData.wings = [wL, wR];
+  return k;
+}
+// a smooth bird from a few parts; spec gives colours and proportions
+function birdModel(s) {
+  const k = new THREE.Group(); const sm = (c, o = {}) => M(c, { flatShading: false, roughness: 0.55, ...o });
+  const E = (r, c, sx, sy, sz, x, y, z, o) => { const m = mesh(new THREE.SphereGeometry(r, 16, 12), sm(c, o)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); k.add(m); return m; };
+  const z0 = s.size || 1;
+  E(0.16, s.back, 1.3, 0.95, 0.9, 0, 0, 0, s.gloss ? { metalness: 0.25, roughness: 0.35 } : {});
+  E(0.15, s.belly, 1.12, 0.85, 0.84, 0.035, -0.04, 0);
+  E(0.105, s.head || s.back, 1.0, 0.95, 0.95, 0.17, 0.1, 0, s.gloss ? { metalness: 0.25, roughness: 0.35 } : {});
+  if (s.throat) E(0.05, s.throat, 1.2, 0.9, 0.8, 0.23, 0.04, 0);
+  if (s.brow) for (const zz of [0.075, -0.075]) E(0.03, s.brow, 2.2, 0.35, 0.4, 0.18, 0.15, zz);
+  if (s.patch) for (const zz of [0.11, -0.11]) E(0.05, s.patch, 1.8, 0.7, 0.4, -0.02, 0.04, zz);
+  const bill = mesh(new THREE.ConeGeometry(s.billW || 0.022, s.bill || 0.1, 10), sm(s.billC || '#2a2420', { roughness: 0.35 })); bill.rotation.z = -Math.PI / 2; bill.position.set(0.265 + (s.bill || 0.1) / 2, 0.095, 0); k.add(bill);
+  for (const zz of [0.07, -0.07]) { const e = mesh(new THREE.SphereGeometry(0.017, 10, 8), sm('#0a0a0a', { roughness: 0.1 })); e.position.set(0.235, 0.135, zz); k.add(e); }
+  const wing = zz => { const w = E(0.11, s.wing || s.back, 1.55, 0.42, 0.55, -0.05, 0.05, zz, s.gloss ? { metalness: 0.2, roughness: 0.4 } : {}); w.rotation.z = 0.12; return w; };
+  const wL = wing(0.1), wR = wing(-0.1);
+  const tl = s.tail || 0.18; const tail = mesh(new THREE.BoxGeometry(tl, 0.022, s.tailW || 0.08), sm(s.tailC || s.back)); tail.geometry.translate(-tl / 2, 0, 0); tail.position.set(-0.17, 0.0, 0); tail.rotation.z = s.cock || 0.2; k.add(tail);
+  for (const zz of [0.035, -0.035]) { const f = mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.09, 5), sm(s.legs || '#8a6a4a')); f.position.set(0.02, -0.17, zz); k.add(f); }
+  k.scale.setScalar(z0); k.userData.wings = [wL, wR]; return k;
+}
 function animal(kind, R) {
   const g = new THREE.Group(); let upd;
   if (kind === 'bird-kingfisher') {
     const perch = mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.6, 5), M('#5a4430')); perch.rotation.z = Math.PI / 2.4; perch.position.set(0, 0.5, 0); g.add(perch);
-    const b = birdBody('#1a8fd0', '#e8782a', 0.9, '#1a1a1a', 0.12); b.position.set(0.2, 0.95, 0); g.add(b);
-    upd = (t, life, away) => { const dive = Math.max(0, Math.sin(t * 0.7) - 0.92) * 12; b.position.y = 0.95 - dive * 0.5 + away * 3; b.position.x = 0.2 + away * 6; b.rotation.z = -dive * 0.8; b.userData.wings.forEach((w, i) => w.rotation.x = (dive > 0 || away > 0 ? Math.sin(t * 40) * 0.8 : 0) * (i ? -1 : 1)); };
+    const b = kingfisherModel(); b.position.set(0.2, 0.95, 0); g.add(b);
+    let diveT = -1;
+    upd = (t, life, away, ctl) => { if (ctl && ctl.dive) { diveT = t; ctl.dive = 0; } let dive = Math.max(0, Math.sin(t * 0.7) - 0.92) * 12; if (diveT >= 0 && t - diveT < 2.4) { const u = (t - diveT) / 2.4; dive = Math.sin(u * Math.PI) * 1.6; b.position.z = Math.sin(u * Math.PI) * 0.4; } b.position.y = 0.95 - dive * 0.5 + away * 3; b.position.x = 0.2 + away * 6; b.rotation.z = -dive * 0.8; b.userData.wings.forEach((w, i) => w.rotation.x = (dive > 0 || away > 0 ? Math.sin(t * 40) * 0.8 : 0) * (i ? -1 : 1)); };
   } else if (kind === 'bird-wren') {
     const log = mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.0, 7), M('#6a5038')); log.rotation.z = Math.PI / 2; log.position.y = 0.15; g.add(log);
-    const b = birdBody('#8a5a32', '#c09a70', 0.6, '#4a3a2a', 0.1); b.position.set(0, 0.42, 0); b.children[4].rotation.z = 1.0; g.add(b);
+    const b = birdModel({ back: '#86562e', belly: '#cfa77c', brow: '#e2cfa8', bill: 0.07, billW: 0.014, tail: 0.11, cock: 1.15, size: 0.62, legs: '#b08a6a' }); b.position.set(0, 0.42, 0); g.add(b);
     upd = (t, life, away) => { const hop = Math.abs(Math.sin(t * 3.1)) * 0.08; b.position.set(Math.sin(t * 0.5) * 0.3 + away * 5, 0.42 + hop + away * 2.5, 0); b.rotation.y = Math.sin(t * 0.5) > 0 ? 0 : Math.PI; };
   } else if (kind === 'bird-magpie') {
     const post = mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), M('#6a5038')); post.position.y = 0.4; g.add(post);
-    const b = birdBody('#1a1e2a', '#f2f2ee', 0.9, '#1a1a1a', 0.45); b.position.set(0, 0.95, 0); g.add(b);
+    const b = birdModel({ back: '#151822', belly: '#f2f1ec', patch: '#f2f1ec', gloss: true, wing: '#1c2a44', tail: 0.5, tailW: 0.07, tailC: '#16284a', bill: 0.09, size: 0.95, legs: '#1a1a1a' }); b.position.set(0, 0.95, 0); g.add(b);
     upd = (t, life, away) => { b.rotation.y = Math.sin(t * 0.4) * 0.8; b.position.set(away * 6, 0.95 + away * 3, 0); b.userData.wings.forEach((w, i) => w.rotation.x = away > 0 ? Math.sin(t * 30) * (i ? -1 : 1) : 0); };
   } else if (kind === 'bird-lark') {
-    const b = birdBody('#a8865a', '#d8c0a0', 0.7, '#5a4a3a', 0.14); g.add(b);
+    const b = birdModel({ back: '#9a7a52', belly: '#e4d4b2', head: '#8e704a', brow: '#d8c4a0', bill: 0.07, billW: 0.016, tail: 0.15, size: 0.75 }); g.add(b);
     upd = (t, life, away) => { b.position.set(Math.sin(t * 0.3) * 0.6 + away * 4, 3.6 + Math.sin(t * 1.7) * 0.25 + away * 4, 0); b.userData.wings.forEach((w, i) => w.rotation.x = Math.sin(t * 22) * 0.9 * (i ? -1 : 1)); };
   } else if (kind === 'bird-heron') {
     const b = new THREE.Group();
     for (const sz of [-0.06, 0.06]) { const leg = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 4), M('#a89a6a')); leg.position.set(0, 0.4, sz); b.add(leg); }
-    const body = mesh(new THREE.SphereGeometry(0.22, 8, 6), M('#9aa4b2')); body.scale.set(1.5, 0.9, 0.9); body.position.y = 0.95; b.add(body);
-    const neck = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.6, 5), M('#c4ccd4')); neck.position.set(0.25, 1.25, 0); neck.rotation.z = -0.35; b.add(neck);
-    const head = mesh(new THREE.SphereGeometry(0.07, 6, 5), M('#e8ecef')); head.position.set(0.36, 1.55, 0); b.add(head);
-    const bk = mesh(new THREE.ConeGeometry(0.025, 0.3, 5), M('#d8a83a')); bk.rotation.z = -Math.PI / 2; bk.position.set(0.53, 1.55, 0); b.add(bk);
-    const crest = mesh(new THREE.BoxGeometry(0.18, 0.015, 0.015), M('#1a1a1a')); crest.position.set(0.24, 1.6, 0); crest.rotation.z = 0.3; b.add(crest);
+    const sm = c => M(c, { flatShading: false, roughness: 0.6 });
+    const body = mesh(new THREE.SphereGeometry(0.22, 18, 14), sm('#98a2b0')); body.scale.set(1.55, 0.85, 0.85); body.position.y = 0.95; b.add(body);
+    const wingl = mesh(new THREE.SphereGeometry(0.2, 16, 12), sm('#7f8a9a')); wingl.scale.set(1.5, 0.6, 0.5); wingl.position.set(-0.05, 1.0, 0.1); b.add(wingl); const wingr = wingl.clone(); wingr.position.z = -0.1; b.add(wingr);
+    const neckC = new THREE.CatmullRomCurve3([new THREE.Vector3(0.25, 1.05, 0), new THREE.Vector3(0.36, 1.25, 0), new THREE.Vector3(0.26, 1.42, 0), new THREE.Vector3(0.34, 1.58, 0)]);
+    const neck = mesh(new THREE.TubeGeometry(neckC, 16, 0.045, 10), sm('#e4e8ec')); b.add(neck);
+    const head = mesh(new THREE.SphereGeometry(0.07, 14, 10), sm('#f0f2f4')); head.scale.set(1.3, 0.9, 0.9); head.position.set(0.37, 1.6, 0); b.add(head);
+    const bk = mesh(new THREE.ConeGeometry(0.024, 0.3, 10), sm('#e0a830')); bk.rotation.z = -Math.PI / 2; bk.position.set(0.58, 1.59, 0); b.add(bk);
+    const crest = mesh(new THREE.BoxGeometry(0.22, 0.016, 0.016), sm('#15151a')); crest.position.set(0.26, 1.63, 0); crest.rotation.z = 0.25; b.add(crest);
+    for (const z of [0.05, -0.05]) { const e = mesh(new THREE.SphereGeometry(0.012, 8, 6), sm('#e8c030')); e.position.set(0.42, 1.62, z); b.add(e); }
     g.add(b);
     upd = (t, life, away) => { b.position.set(away * 7, away * 4, 0); head.position.y = 1.55 + Math.max(0, Math.sin(t * 0.3) - 0.9) * -2; };
   } else if (kind === 'otter') {
-    const b = new THREE.Group(); const body = mesh(new THREE.CapsuleGeometry(0.12, 0.5, 4, 8), M('#5a3e24')); body.rotation.z = Math.PI / 2; b.add(body);
-    const head = mesh(new THREE.SphereGeometry(0.11, 8, 6), M('#6a4a2c')); head.position.set(0.38, 0.05, 0); b.add(head);
+    const b = new THREE.Group(); const body = mesh(new THREE.CapsuleGeometry(0.12, 0.5, 8, 14), M('#5a3e24', { flatShading: false, roughness: 0.4 })); body.rotation.z = Math.PI / 2; b.add(body);
+    const head = mesh(new THREE.SphereGeometry(0.11, 16, 12), M('#6a4a2c', { flatShading: false, roughness: 0.4 })); head.position.set(0.38, 0.05, 0); b.add(head); for (const z of [0.06, -0.06]) { const ear = mesh(new THREE.SphereGeometry(0.025, 8, 6), M('#4a3018', { flatShading: false })); ear.position.set(0.34, 0.14, z); b.add(ear); const ey = mesh(new THREE.SphereGeometry(0.016, 8, 6), M('#0a0a0a', { flatShading: false, roughness: 0.1 })); ey.position.set(0.46, 0.09, z * 0.8); b.add(ey); }
     const muzzle = mesh(new THREE.SphereGeometry(0.06, 6, 5), M('#c8b090')); muzzle.position.set(0.47, 0.02, 0); b.add(muzzle);
     const tail = mesh(new THREE.ConeGeometry(0.06, 0.45, 5), M('#5a3e24')); tail.rotation.z = Math.PI / 2; tail.position.set(-0.5, 0, 0); b.add(tail);
     g.add(b);
@@ -122,13 +167,16 @@ function animal(kind, R) {
     const tail = mesh(new THREE.ConeGeometry(0.04, 0.3, 4), M('#5a4a3a')); tail.rotation.z = Math.PI / 2; tail.position.x = -0.28; b.add(tail);
     b.scale.setScalar(1.6); g.add(b); upd = (t, life, away) => { b.position.set(Math.sin(t * 0.4) * 0.4 + away * 4, 0.06, away * 2); b.rotation.y = Math.cos(t * 0.4) > 0 ? 0 : Math.PI; };
   } else if (kind === 'cygnet') {
-    const kids = []; for (let i = 0; i < 3; i++) { const k = new THREE.Group(); const body = mesh(new THREE.SphereGeometry(0.16, 8, 6), M('#a49e92')); body.scale.set(1.3, 0.8, 1); k.add(body); const nk = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.22, 5), M('#a49e92')); nk.position.set(0.14, 0.14, 0); k.add(nk); const hd = mesh(new THREE.SphereGeometry(0.06, 6, 5), M('#9a948a')); hd.position.set(0.17, 0.26, 0); k.add(hd); const bk = mesh(new THREE.ConeGeometry(0.02, 0.07, 4), M('#3a3a3a')); bk.rotation.z = -Math.PI / 2; bk.position.set(0.24, 0.25, 0); k.add(bk); g.add(k); kids.push(k); }
+    const kids = []; for (let i = 0; i < 3; i++) { const k = new THREE.Group(); const body = mesh(new THREE.SphereGeometry(0.16, 14, 10), M('#a49e92', { flatShading: false, roughness: 0.9 })); body.scale.set(1.3, 0.8, 1); k.add(body); const nk = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.22, 5), M('#a49e92')); nk.position.set(0.14, 0.14, 0); k.add(nk); const hd = mesh(new THREE.SphereGeometry(0.06, 6, 5), M('#9a948a')); hd.position.set(0.17, 0.26, 0); k.add(hd); const bk = mesh(new THREE.ConeGeometry(0.02, 0.07, 4), M('#3a3a3a')); bk.rotation.z = -Math.PI / 2; bk.position.set(0.24, 0.25, 0); k.add(bk); g.add(k); kids.push(k); }
     upd = (t, life, away) => { kids.forEach((k, i) => { const a = t * 0.25 - i * 0.35; k.position.set(Math.cos(a) * 1.0 + away * 8, WATER_Y - g.position.y + 0.06, Math.sin(a) * 0.6); k.rotation.y = -a - Math.PI / 2; }); };
   } else if (kind === 'adder') {
     const pts = []; for (let i = 0; i < 30; i++) { const a = i / 29 * Math.PI * 3.2; const r = 0.42 - i / 29 * 0.3; pts.push(new THREE.Vector3(Math.cos(a) * r, 0.05 + i * 0.002, Math.sin(a) * r)); }
-    const curve = new THREE.CatmullRomCurve3(pts); const tube = mesh(new THREE.TubeGeometry(curve, 60, 0.05, 6), M('#7a7448'));
-    g.add(tube); const zz = []; for (let i = 2; i < 28; i += 2) { const p = curve.getPoint(i / 29); const d = mesh(new THREE.BoxGeometry(0.06, 0.02, 0.06), M('#2a2618')); d.position.copy(p); d.position.y += 0.045; d.rotation.y = i; g.add(d); zz.push(d); }
-    const hd = mesh(new THREE.SphereGeometry(0.07, 6, 5), M('#7a7448')); hd.position.copy(pts[29]).add(new THREE.Vector3(0, 0.03, 0)); hd.scale.set(1.3, 0.7, 1); g.add(hd);
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 32; const cg = cv.getContext('2d'); cg.fillStyle = '#a89a62'; cg.fillRect(0, 0, 512, 32); cg.strokeStyle = '#231e12'; cg.lineWidth = 7; cg.beginPath(); for (let x = 0; x <= 512; x += 16) cg.lineTo(x, (x / 16) % 2 ? 6 : 26); cg.stroke();
+    const zt = new THREE.CanvasTexture(cv); zt.colorSpace = THREE.SRGBColorSpace; zt.wrapS = THREE.RepeatWrapping; zt.repeat.set(1, 1);
+    const tube = mesh(new THREE.TubeGeometry(curve, 90, 0.05, 10), new THREE.MeshStandardMaterial({ map: zt, roughness: 0.5 })); g.add(tube);
+    const hd = mesh(new THREE.SphereGeometry(0.07, 14, 10), M('#8a7e4e', { flatShading: false })); hd.position.copy(pts[29]).add(new THREE.Vector3(0, 0.03, 0)); hd.scale.set(1.4, 0.7, 1); g.add(hd);
+    const zz = [];
     upd = (t, life, away) => { g.children.forEach(c => { c.position.x += 0; }); g.rotation.y = Math.sin(t * 0.2) * 0.1 + away * 2; g.scale.setScalar(1 - away * 0.8); };
   }
   return { g, update: upd };
@@ -185,7 +233,7 @@ export function buildCreature(word, kind, seed) {
     group: c.g, kind, life: 1, away: 0, dead: false, mobile,
     update(t, dt) {
       if (this.dead) { if (mobile) this.away = Math.min(1.2, this.away + dt * 0.35); else this.life = Math.max(0, this.life - dt * 0.5); }
-      c.update(t, mobile ? 1 : this.life, mobile ? this.away * this.away : 0);
+      c.update(t, mobile ? 1 : this.life, mobile ? this.away * this.away : 0, this);
       if (!mobile && this.dead) {
         // grey and brown out the living colours
         c.g.traverse(o => { if (o.isMesh && o.userData.base) o.material.color.copy(o.userData.base).lerp(o.userData.leaf ? DEAD_PLANT : GREY, 1 - this.life); });

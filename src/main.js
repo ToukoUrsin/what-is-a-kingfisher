@@ -194,7 +194,7 @@ function takeTile(t) {
     toast(res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.'));
     updateLost();
   }
-  if (slots.every(s => s.filled)) setTimeout(requestDone, 900);
+  if (slots.every(s => s.filled)) later(900, requestDone);
 }
 const flying = [];
 function flyToSlot(t, slot) {
@@ -207,40 +207,40 @@ function requestDone() {
   $('#req').classList.add('done'); A.done();
   toast(r.done, 2600);
   busy = true;
-  setTimeout(() => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); }, 2600);
+  later(2600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); });
 }
 
 // ---------- ending ----------
 function beginEnding() {
-  state.ending = true; $('#req').classList.remove('show'); $('#hud').classList.add('fade');
+  state.ending = true; $('#req').classList.remove('show'); $('#hud').classList.add('fade'); setHover(null);
   const kf = wordObjs.KINGFISHER; const alive = state.alive.has('KINGFISHER');
   const school = new THREE.Vector3(TOWN.x + 3.4, heightAt(TOWN.x + 3.4, TOWN.z - 0.2), TOWN.z - 0.2);
-  CAM.wantTarget.copy(school); CAM.wantDist = endDist = 17; CAM.wantPitch = 0.55;
-  setTimeout(() => {
-    $('#ask').classList.add('show');
-    $('#ask-q').textContent = 'What is a kingfisher?';
-    $('#ask-sub').textContent = 'A child at the school wants to know.';
-  }, 1600);
-  setTimeout(() => {
+  CAM.wantTarget.copy(school); CAM.wantDist = endDist = 17; CAM.wantPitch = 0.55; CAM.wantYaw = 0.25;
+  later(1600, () => { $('#ask-q').textContent = 'What is a kingfisher?'; $('#ask-sub').textContent = 'A child at the school wants to know.'; $('#ask').classList.add('show'); });
+  later(6000, () => {
     $('#ask').classList.remove('show');
-    CAM.wantTarget.set(kf.def.x, 0.2, kf.def.z + 0.6); CAM.wantDist = endDist = 12; CAM.wantPitch = 0.42;
+    const kx = kf.def.x, kz = kf.def.z;
+    CAM.wantTarget.set(kx + 0.5, heightAt(kx, kz) + 1.55, kz); CAM.wantDist = endDist = 4.2; CAM.wantPitch = 0.18; CAM.wantYaw = 0.35;
     for (const w of Object.values(wordObjs)) w.row.visible = false;
-    if (alive) { A.ending(true); setTimeout(() => A.birdCall('kingfisher', 0, 0.12), 2200); }
+    if (alive) { A.ending(true); later(1800, () => { kf.creature.dive = 1; A.birdCall('kingfisher', 0, 0.14); }); }
     else A.ending(false);
-  }, 6200);
-  setTimeout(() => showEnd(alive), 11500);
+  });
+  later(9500, () => {
+    const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
+    $('#ask-q').textContent = alive ? 'That is a kingfisher.' : 'There was one here.';
+    $('#ask-sub').textContent = alive ? 'It is still here.' : (kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + REQUESTS[kfLoss.request].word + '.' : 'You took its ' + kfLoss.letter + ' for the ' + REQUESTS[kfLoss.request].word + '.');
+    $('#ask').classList.add('show');
+  });
+  later(15500, () => { $('#ask').classList.remove('show'); showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 56 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.02; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
 }
+// timers that also advance in the test harness's stepped clock
+const timers = [];
+function later(ms, fn) { timers.push({ at: T + ms / 1000, fn }); }
 function showEnd(alive) {
   const lost = state.lost.map(l => l.word); const kept = WORDS.map(d => d.w).filter(w => !lost.includes(w));
   const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
-  let head, sub;
-  if (alive) { head = 'That is a kingfisher.'; sub = 'It is still here. You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.'; }
-  else {
-    head = 'There was one by the river.';
-    const req = REQUESTS[kfLoss.request].word;
-    sub = kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + req + '.' : 'You took its ' + kfLoss.letter + ' for the ' + req + '.';
-    sub += ' You lost ' + lost.length + ' of ' + WORDS.length + ' words.';
-  }
+  const head = alive ? 'You kept the kingfisher.' : 'The kingfisher is gone.';
+  const sub = 'You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.';
   $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The fewest anyone can lose is ' + PAR + '.';
   $('#end-words').innerHTML = WORDS.map(d => '<span class="' + (lost.includes(d.w) ? 'gone' : 'kept') + '" style="--c:' + d.col + '">' + d.w.toLowerCase() + '</span>').join(' ');
   $('#end').classList.add('show');
@@ -296,7 +296,7 @@ window.addEventListener('resize', resize);
 
 // ---------- loop ----------
 let last = performance.now(), T = 0, nextBird = 3; let stillFrame = null;
-if (Q.has('still')) window.__step = (n = 1, dtMs = 100) => { for (let i = 0; i < n; i++) { last -= dtMs; stillFrame && stillFrame(performance.now()); } };
+if (Q.has('still')) window.__step = (n = 1, dtMs = 100) => { window.__noRender = true; for (let i = 0; i < n; i++) { if (i === n - 1) window.__noRender = false; last -= dtMs; stillFrame && stillFrame(performance.now()); } window.__noRender = false; };
 const BIRDS = { KINGFISHER: 'kingfisher', LARK: 'lark', WREN: 'wren', MAGPIE: 'magpie' };
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
@@ -324,8 +324,9 @@ function frame(now) {
   }
   // living birds call now and then
   if (state && T > nextBird) { const alive = Object.keys(BIRDS).filter(w => state.alive.has(w)); if (alive.length) { const w = alive[Math.floor(Math.random() * alive.length)]; A.birdCall(BIRDS[w], wordObjs[w].def.x / 20, 0.05); } nextBird = T + 2.5 + Math.random() * 4; }
-  const r0 = performance.now(); renderer.render(scene, camera); if (DEBUG && (window.__nf = (window.__nf || 0) + 1) < 6) console.warn('frame ' + window.__nf + ' render ms ' + (performance.now() - r0).toFixed(0) + ' calls ' + renderer.info.render.calls);
+  const r0 = performance.now(); if (!window.__noRender) renderer.render(scene, camera); if (DEBUG && (window.__nf = (window.__nf || 0) + 1) < 6) console.warn('frame ' + window.__nf + ' render ms ' + (performance.now() - r0).toFixed(0) + ' calls ' + renderer.info.render.calls);
   if (DEBUG) window.__info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, ms: dt * 1000 };
+  for (let i = timers.length - 1; i >= 0; i--) if (T >= timers[i].at) { const f = timers[i].fn; timers.splice(i, 1); f(); }
   if (!(Q.has('still') && T > 0.2)) requestAnimationFrame(frame); else stillFrame = frame;
 }
 resize(); requestAnimationFrame(frame);
@@ -338,5 +339,12 @@ $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target=
 document.documentElement.classList.add('ready');
 
 if (DEBUG) {
-  window.__game = { get state() { return state; }, tiles, wordObjs, takeLetter(word, idx) { const t = wordObjs[word].tiles[idx]; takeTile(t); }, start: () => { $('#begin').click(); }, CAM, get req() { return reqIndex; }, get slots() { return slots; }, ending: () => beginEnding() };
+  window.__game = {
+    screenOf(word, i) { const t = wordObjs[word].tiles[i]; const v = new THREE.Vector3(); t.mesh.getWorldPosition(v); v.project(camera); return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight }; },
+    tilesInfo() { return tiles.map(t => ({ word: t.word, i: t.i, letter: t.letter, state: t.state })); },
+    needed() { return slots.filter(s => !s.filled).map(s => s.ch); },
+    look(word, dist = 4, pitch = 0.35, yaw = 0) { const g = wordObjs[word].creature.group; for (const w of Object.values(wordObjs)) w.row.visible = false; const bx = new THREE.Box3().setFromObject(g); const c = bx.getCenter(new THREE.Vector3()); CAM.wantTarget.copy(c); CAM.target.copy(CAM.wantTarget); CAM.wantDist = CAM.dist = dist; CAM.wantPitch = CAM.pitch = pitch; CAM.wantYaw = CAM.yaw = yaw; },
+    kill(word) { const t = wordObjs[word].tiles[0]; const r = take(state, word, t.letter, 0); for (const w of r.died) wordObjs[w].creature.kill(); },
+    get lost() { return state.lost.map(l => l.word); }, get ending() { return !!(state && state.ending); },
+    get state() { return state; }, tiles, wordObjs, takeLetter(word, idx) { const t = wordObjs[word].tiles[idx]; takeTile(t); }, start: () => { $('#begin').click(); }, CAM, get req() { return reqIndex; }, get slots() { return slots; }, ending: () => beginEnding() };
 }

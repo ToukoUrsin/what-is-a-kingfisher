@@ -1,0 +1,51 @@
+// playtest.mjs — plays the whole game with real mouse moves and clicks, following a plan of which words to give up.
+// node tools/playtest.mjs ROOT OUTDIR PLAN(json array of arrays) TAG
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.HOME + '/hk/pwmod/node_modules/playwright-core');
+import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync } from 'node:fs';
+import http from 'node:http'; import path from 'node:path';
+const [,, ROOT, OUT, PLANJ, TAG = 'opt', W = '1280', H = '720'] = process.argv; mkdirSync(OUT, { recursive: true });
+const PLAN = JSON.parse(PLANJ);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!existsSync(p) || statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(readFileSync(p)); });
+await new Promise(res => srv.listen(0, '127.0.0.1', res));
+const exe = process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-linux64/chrome-headless-shell';
+const b = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const log = []; const ctx = await b.newContext({ viewport: { width: +W, height: +H } }); const p = await ctx.newPage();
+p.on('console', m => { if (['error'].includes(m.type())) log.push('console ' + m.text().slice(0, 300)); });
+p.on('pageerror', e => log.push('PAGEERROR ' + e.message));
+await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&lowq=1&still=1');
+await p.waitForTimeout(2000); await p.evaluate(() => window.__step(20, 50));
+await p.click('#begin'); await p.evaluate(() => window.__step(40, 50));
+const step = (n = 10) => p.evaluate(n => window.__step(n, 50), n);
+let shots = 0;
+async function shot(name) { await p.screenshot({ path: OUT + '/' + TAG + '-' + String(++shots).padStart(2, '0') + '-' + name + '.png', timeout: 120000 }).catch(e => log.push('SHOT FAIL ' + name)); }
+for (let r = 0; r < PLAN.length; r++) {
+  const give = PLAN[r];
+  let guard = 0;
+  while (guard++ < 40) {
+    const need = await p.evaluate(() => window.__game.needed()); if (!need.length) break;
+    const info = await p.evaluate(() => window.__game.tilesInfo());
+    const ch = need[0];
+    let t = info.find(x => x.state === 'spare' && x.letter === ch);
+    if (!t) { const lost = await p.evaluate(() => window.__game.lost); t = info.find(x => x.state === 'alive' && x.letter === ch && give.includes(x.word) && !lost.includes(x.word)); }
+    if (!t) { log.push('r' + r + ' no tile for ' + ch + ' plan ' + give.join(',')); t = info.find(x => x.state === 'alive' && x.letter === ch); }
+    if (!t) { log.push('STUCK ' + ch); break; }
+    const s = await p.evaluate(([w, i]) => window.__game.screenOf(w, i), [t.word, t.i]);
+    await p.mouse.move(s.x, s.y, { steps: 3 }); await step(4);
+    if (r === 0 && guard === 1) await shot('hover-first');
+    const tip = await p.evaluate(() => document.querySelector('#tip').innerText);
+    if (guard <= 2) log.push('r' + r + ' hover ' + t.word + '[' + t.letter + '] tip: ' + tip.replace(/\n/g, ' / '));
+    await p.mouse.down(); await p.mouse.up(); await step(14);
+    const after = await p.evaluate(() => window.__game.needed());
+    if (after.length === need.length) log.push('r' + r + ' CLICK MISSED ' + t.word + ' ' + t.letter + ' at ' + JSON.stringify(s));
+  }
+  await step(20); await shot('req' + (r + 1) + '-done');
+  await step(60);
+  log.push('after r' + r + ' lost=' + (await p.evaluate(() => window.__game.lost)).join(','));
+}
+await step(40); await shot('ask'); await step(110); await shot('river'); await step(80); await shot('end');
+log.push('end text: ' + (await p.evaluate(() => document.querySelector('#end .card').innerText.slice(0, 300))).replace(/\n/g, ' / '));
+writeFileSync(OUT + '/' + TAG + '-log.txt', log.join('\n')); console.log(log.join('\n'));
+await b.close(); srv.close();

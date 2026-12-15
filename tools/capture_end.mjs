@@ -21,7 +21,8 @@ for (const give of plan) {
   for (let k = 0; k < 20; k++) { const r0 = await p.evaluate(() => window.__game.ending); if (r0) break; const n = await p.evaluate(() => window.__game.needed().length); if (n) break; await p.evaluate(() => window.__step(10, 50)); }
 }
 for (let k = 0; k < 100 && !(await p.evaluate(() => document.querySelector('#ask').classList.contains('show'))); k++) await p.evaluate(() => window.__step(5, 50));
-await p.evaluate(() => window.__step(260, 50)); // wait past the timeout -> answer(false)
-let f = 0; for (let i = 0; i < 132; i++) { await p.evaluate(() => window.__step(1, 1000 / 24)); await p.screenshot({ path: OUT + '/f' + String(++f).padStart(4, '0') + '.png', timeout: 120000 }); }
+for (let k = 0; k < 400 && !(await p.evaluate(() => /There was one/.test(document.querySelector('#ask').innerText))); k++) await p.evaluate(() => window.__step(2, 50));
+await p.evaluate(() => window.__step(8, 50));
+let f = 0; for (let i = 0; i < 100; i++) { await p.evaluate(() => window.__step(1, 1000 / 24)); await p.screenshot({ path: OUT + '/f' + String(++f).padStart(4, '0') + '.png', timeout: 120000 }); }
 console.log('frames', f, await p.evaluate(() => document.querySelector('#ask').innerText.replace(/\s+/g, ' ')));
 await b.close(); srv.close();

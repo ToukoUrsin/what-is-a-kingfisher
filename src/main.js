@@ -334,12 +334,12 @@ setTimeout(bootFromUrl, 50);
 
 // ---------- ending ----------
 function beginEnding() {
-  state.ending = true; clearTimeout(toastT); $('#toast').classList.remove('show'); $('#req').classList.remove('show'); $('#undo').style.display = 'none'; $('#hud').classList.add('fade'); setHover(null);
+  state.ending = true; clearTimeout(toastT); $('#toast').classList.remove('show'); $('#req').classList.remove('show'); $('#undo').style.display = 'none'; $('#hint').style.display = 'none'; $('#hud').classList.add('fade'); setHover(null);
   const kf = wordObjs.KINGFISHER; const alive = state.alive.has('KINGFISHER');
   $('#req').style.display = 'none';
   CAM.wantTarget.set(-2, 0, -1); CAM.wantDist = endDist = 40; CAM.wantPitch = 0.62; CAM.wantYaw = 0.35;
   for (const w of Object.values(wordObjs)) w.row.visible = false;
-  later(1600, () => { $('#ask-q').textContent = 'What is a kingfisher?'; $('#ask-sub').textContent = 'A child at the school wants to know. Show them one: click it in the valley.'; $('#ask').classList.add('show'); seeking = true; seekStart = T; });
+  later(1600, () => { $('#ask-q').textContent = 'What is a kingfisher?'; $('#ask-sub').textContent = 'A child at the school wants to know. Show them one: ' + (matchMedia('(hover: none)').matches ? 'tap' : 'click') + ' it in the valley.'; $('#ask').classList.add('show'); seeking = true; seekStart = T; });
   ending = { kf, alive };
 }
 let seeking = false, seekStart = 0, ending = null, answered = false;

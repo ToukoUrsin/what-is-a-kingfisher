@@ -41,7 +41,7 @@ button:hover { background: #4a3e30; }
 #tip .muted { color: #c9bfae; font-size: 13px; margin-top: 3px; }
 #toast { position: fixed; bottom: 54px; left: 50%; transform: translateX(-50%) translateY(10px); background: rgba(247,241,227,0.95); padding: 9px 18px; border-radius: 5px; font-size: 17px; opacity: 0; transition: all 0.35s; pointer-events: none; box-shadow: 0 4px 16px rgba(40,30,10,0.15); }
 #toast.show { opacity: 1; transform: translateX(-50%); }
-#ask { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10vh; opacity: 0; transition: opacity 0.35s; display: flex; }
+#ask { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10vh; opacity: 0; display: flex; }
 #ask > div { background: rgba(30,26,20,0.72); padding: 6px 22px; border-radius: 6px; }
 #ask .sub:empty { display: none; }
 #ask.show { opacity: 1; }
@@ -78,7 +78,7 @@ button.link:hover { background: none; color: #2b2620; }
 #undo { pointer-events: auto; position: fixed; left: 16px; bottom: 14px; font-size: 14px; padding: 7px 12px; background: rgba(247,241,227,0.92); color: var(--ink); border: 1px solid #c9bea8; }
 #undo:hover { background: #fff; }
 #end .card { padding: 24px 30px; } #end h2 { font-size: 30px; } #end-sub { font-size: 16px; margin-bottom: 12px; } #end-words { font-size: 13px; line-height: 1.75; margin-bottom: 10px; } #end .fact { font-size: 13px; margin: 6px 0; } #end .theme { margin: 10px 0 12px; }
-@media (max-width: 640px) { #undo { left: 10px; right: auto; bottom: 34px; font-size: 12px; padding: 6px 10px; } #lost { bottom: 36px !important; } #toast { bottom: 80px; max-width: 92vw; font-size: 14px; } }
+@media (max-width: 640px) { #undo { left: 54px; right: auto; bottom: 40px; font-size: 12px; padding: 6px 10px; } #lost { bottom: 36px !important; } #toast { bottom: 80px; max-width: 92vw; font-size: 14px; } }
 #refuse { pointer-events: auto; position: fixed; left: 170px; bottom: 14px; font-size: 14px; padding: 7px 12px; background: rgba(247,241,227,0.92); color: #7a2e1e; border: 1px solid #c9bea8; }
 @media (max-width: 640px) { #refuse { left: auto; right: 10px; bottom: 76px; font-size: 12px; } }
 #grade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(255,236,200,0) 55%, rgba(70,48,24,0.28) 100%), linear-gradient(180deg, rgba(255,214,150,0.10), rgba(255,214,150,0) 40%); mix-blend-mode: multiply; z-index: 1; }

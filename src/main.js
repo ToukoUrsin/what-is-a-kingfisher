@@ -426,7 +426,7 @@ function showEnd(alive) {
 
 // ---------- toast ----------
 let toastT = 0;
-function toast(msg, ms = 2200) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); }
+function toast(msg, ms = 2200) { if (state && state.ending) return; const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); }
 
 // ---------- input ----------
 const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2(); let hover = null; let touchSel = null;

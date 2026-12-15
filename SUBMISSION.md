@@ -11,6 +11,7 @@ The town on the hill wants the words that were added. The only letters are in th
 - Hover a letter to see what it costs. Click to take it.
 - Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay in the grass, grey, and are free to take later.
 - The valley depends on itself. Take the minnow and the kingfisher, the otter and the heron go hungry. Take the heather and the adder has nowhere to live.
+- Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
 - Six requests, about ten minutes. Then a child at the school asks one question.
 
 Mouse or touch (tap a letter to see its cost, tap again to take it). Drag to turn the valley. Sound on.

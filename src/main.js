@@ -1,6 +1,6 @@
 // main.js — the game: scene, words as tiles, taking letters, the town's requests, the ending.
 import * as THREE from '../vendor/three.module.js';
-import { buildWorld, setupLight, heightAt, WATER_Y, TOWN } from './world.js';
+import { buildWorld, setupLight, heightAt, WATER_Y, TOWN, buildGrowth } from './world.js';
 import { buildCreature } from './creatures.js';
 import { WORDS, REQUESTS, NEEDS_WHY, SOURCES, PAR } from './data.js';
 import { NEEDS, newState, wouldDie, take, letterCount } from './rules.js';
@@ -18,13 +18,15 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 300);
 const { sun } = setupLight(scene, renderer);
 const world = buildWorld(scene);
 if (LOWQ) { renderer.shadowMap.enabled = false; }
+const growth = buildGrowth(scene); const growing = [];
+function growTown(i) { const g = growth[i]; if (!g) return; g.visible = true; g.scale.setScalar(0.01); growing.push({ g, t0: performance.now() }); refreshShadows(2); }
 // shadows are drawn once and again only while something is dying
 renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; let shadowFrames = 0;
 function refreshShadows(seconds = 3) { shadowFrames = Math.max(shadowFrames, Math.round(seconds * 30)); }
 
 // ---------- camera ----------
-const HOME = new THREE.Vector3(0.3, 0, -0.4);
-const CAM = { yaw: 0, pitch: 1.02, dist: 50, target: HOME.clone(), wantYaw: 0, wantDist: 50, wantTarget: HOME.clone(), wantPitch: 1.02 };
+const HOME = new THREE.Vector3(0.3, 0, -1.0);
+const CAM = { yaw: 0, pitch: 1.1, dist: 50, target: HOME.clone(), wantYaw: 0, wantDist: 50, wantTarget: HOME.clone(), wantPitch: 1.1 };
 function placeCamera(dt) {
   const k = 1 - Math.exp(-dt * 3);
   CAM.yaw += (CAM.wantYaw - CAM.yaw) * k; CAM.dist += (CAM.wantDist - CAM.dist) * k; CAM.pitch += (CAM.wantPitch - CAM.pitch) * k;
@@ -37,11 +39,12 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   // keep the whole valley in view on narrow screens
   PHONE = camera.aspect < 0.9;
-  CAM.wantDist = PHONE ? 46 : 56 * Math.max(1, 1.62 / camera.aspect); if (state && state.ending) CAM.wantDist = endDist;
+  CAM.wantDist = PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect); if (state && state.ending) CAM.wantDist = endDist;
   scene.fog.near = CAM.wantDist + 10; scene.fog.far = CAM.wantDist + 70;
+  if (!resized) { CAM.dist = CAM.wantDist; resized = true; }
   camera.updateProjectionMatrix();
 }
-let endDist = 20; let PHONE = false;
+let endDist = 20; let PHONE = false; let resized = false;
 
 // ---------- letters ----------
 const TILE_W = 0.62, TILE_H = 0.74, GAP = 0.06;
@@ -141,8 +144,25 @@ function startGame() {
   for (const w of Object.values(wordObjs)) { w.creature.dead = false; }
   showRequest();
 }
+// the fewest words that can pay this request from where the valley is now (searches sets of up to 5 words)
+function fewestNow(word) {
+  const need = letterCount(word); const spare = { ...state.spare };
+  const miss = Object.entries(need).filter(([k, v]) => (spare[k] || 0) < v); if (!miss.length) return 0;
+  const cands = state.valley.filter(w => state.alive.has(w) && miss.some(([k]) => w.includes(k)));
+  const covers = set => { let pool = { ...spare }; const dead = new Set(state.valley.filter(w => !state.alive.has(w))); for (const w of set) dead.add(w);
+    const all = starveAll(dead); for (const w of all) if (state.alive.has(w)) for (const [k, v] of Object.entries(letterCount(w))) pool[k] = (pool[k] || 0) + v;
+    return [Object.entries(need).every(([k, v]) => (pool[k] || 0) >= v), all.filter(w => state.alive.has(w)).length]; };
+  let best = Infinity; const n = cands.length;
+  for (let size = 1; size <= 5 && size < best; size++) {
+    const idx = []; (function rec(start) { if (idx.length === size) { const [ok, cost] = covers(idx.map(i => cands[i])); if (ok) best = Math.min(best, cost); return; } for (let i = start; i < n; i++) { idx.push(i); rec(i + 1); idx.pop(); } })(0);
+  }
+  return best;
+}
+function starveAll(dead) { let ch = true; while (ch) { ch = false; for (const w of state.valley) { if (dead.has(w)) continue; const nd = (NEEDS[w] || []).filter(x => state.valley.includes(x)); if (nd.length && nd.every(x => dead.has(x))) { dead.add(w); ch = true; } } } return [...dead]; }
+let reqStartLost = 0, reqFewest = 0;
 function showRequest() {
   const r = REQUESTS[reqIndex];
+  reqStartLost = state.lost.length; reqFewest = fewestNow(r.word);
   slots = r.word.split('').map(ch => ({ ch, filled: null }));
   const el = $('#req');
   $('#req-count').textContent = 'Request ' + (reqIndex + 1) + ' of ' + REQUESTS.length;
@@ -157,7 +177,7 @@ function needIndex(ch) { return slots.findIndex(s => s.ch === ch && !s.filled); 
 function updateLost() {
   const n = state.lost.length;
   $('#lost-n').textContent = n === 0 ? 'Nothing lost yet' : n === 1 ? '1 word lost' : n + ' words lost';
-  $('#lost-list').innerHTML = state.lost.map(l => '<span style="--c:' + wordObjs[l.word].def.col + '">' + l.word + '</span>').join('');
+  const ls = state.lost.slice(-4); $('#lost-list').innerHTML = (state.lost.length > 4 ? '<span class="more">+' + (state.lost.length - 4) + '</span>' : '') + ls.map(l => '<span style="--c:' + wordObjs[l.word].def.col + '">' + l.word + '</span>').join('');
 }
 function preview(t) {
   // tint tiles that would die
@@ -175,7 +195,7 @@ function tipFor(t) {
   if (!need) return '<b>' + t.word + '</b>' + whyLine(t.word) + '<div class="muted">The town needs no ' + t.letter + ' now.</div>';
   const die = wouldDie(state, t.word);
   let s = 'Take the <b>' + t.letter + '</b> from <b>' + t.word + '</b>?';
-  s += '<div class="cost">' + die.map(w => w === t.word ? t.word + ' dies' : w + ' starves').join(' · ') + '</div>';
+  s += '<div class="cost">' + [t.word + ' dies', ...die.filter(w => w !== t.word).map(w => w + ' starves')].join(' · ') + '</div>';
   return s;
 }
 function whyLine(w) { const n = NEEDS[w]; if (!n) return ''; return '<div class="muted">' + (NEEDS_WHY[w] || '') + '</div>'; }
@@ -213,10 +233,11 @@ function flyToSlot(t, slot) {
 }
 function requestDone() {
   const r = REQUESTS[reqIndex];
-  $('#req').classList.add('done'); A.done();
-  toast(r.done, 2600);
+  $('#req').classList.add('done'); A.done(); growTown(reqIndex);
+  const cost = state.lost.length - reqStartLost;
+  toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.'), 3600);
   busy = true;
-  later(2600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); });
+  later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); });
 }
 
 // ---------- ending ----------
@@ -224,7 +245,8 @@ function beginEnding() {
   state.ending = true; $('#req').classList.remove('show'); $('#hud').classList.add('fade'); setHover(null);
   const kf = wordObjs.KINGFISHER; const alive = state.alive.has('KINGFISHER');
   const school = new THREE.Vector3(TOWN.x + 3.4, heightAt(TOWN.x + 3.4, TOWN.z - 0.2), TOWN.z - 0.2);
-  CAM.wantTarget.copy(school); CAM.wantDist = endDist = 17; CAM.wantPitch = 0.55; CAM.wantYaw = 0.25;
+  $('#req').style.display = 'none';
+  CAM.wantTarget.set(-2, 0, -1); CAM.wantDist = endDist = 40; CAM.wantPitch = 0.62; CAM.wantYaw = 0.35;
   later(1600, () => { $('#ask-q').textContent = 'What is a kingfisher?'; $('#ask-sub').textContent = 'A child at the school wants to know.'; $('#ask').classList.add('show'); });
   later(6000, () => {
     $('#ask').classList.remove('show');
@@ -240,7 +262,7 @@ function beginEnding() {
     $('#ask-sub').textContent = alive ? 'It is still here.' : (kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + REQUESTS[kfLoss.request].word + '.' : 'You took its ' + kfLoss.letter + ' for the ' + REQUESTS[kfLoss.request].word + '.');
     $('#ask').classList.add('show');
   });
-  later(15500, () => { $('#ask').classList.remove('show'); showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 56 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.02; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
+  later(15500, () => { $('#ask').classList.remove('show'); $('#ask').style.display = 'none'; showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.1; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
 }
 // timers that also advance in the test harness's stepped clock
 const timers = [];
@@ -250,7 +272,8 @@ function showEnd(alive) {
   const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
   const head = alive ? 'You kept the kingfisher.' : 'The kingfisher is gone.';
   const sub = 'You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.';
-  $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The fewest anyone can lose is ' + PAR + '.';
+  $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The fewest anyone can lose is ' + PAR + (alive ? '.' : ', and keep the kingfisher.');
+  $('#again').textContent = lost.length > PAR || !alive ? 'Try again: lose fewer' : 'Play again';
   $('#end-words').innerHTML = WORDS.map(d => '<span class="' + (lost.includes(d.w) ? 'gone' : 'kept') + '" style="--c:' + d.col + '">' + d.w.toLowerCase() + '</span>').join(' ');
   $('#end').classList.add('show');
 }
@@ -280,7 +303,7 @@ let drag = null;
 canvas.addEventListener('pointermove', e => {
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true;
-    if (PHONE || drag.pan) { const s = CAM.dist / 900; CAM.wantTarget.x = Math.max(-17, Math.min(17, drag.tx - dx * s)); CAM.wantTarget.z = Math.max(-12, Math.min(12, drag.tz - dy * s * 1.4)); }
+    if (PHONE || drag.pan) { const s = CAM.dist / 900; CAM.wantTarget.x = Math.max(-13, Math.min(13, drag.tx - dx * s)); CAM.wantTarget.z = Math.max(-8, Math.min(7, drag.tz - dy * s * 1.4)); }
     else CAM.wantYaw = Math.max(-0.45, Math.min(0.45, drag.yaw - dx * 0.004));
     return;
   }
@@ -298,9 +321,10 @@ window.addEventListener('pointerup', e => {
     else { touchSel = t; setHover(t, e.clientX, e.clientY); }
     return;
   }
-  if (t) { takeTile(t); setHover(pick(e.clientX, e.clientY), e.clientX, e.clientY); }
+  const tt = t || hover;
+  if (tt) { takeTile(tt); setHover(pick(e.clientX, e.clientY), e.clientX, e.clientY); }
 });
-canvas.addEventListener('wheel', e => { e.preventDefault(); const base = PHONE ? 46 : 56 * Math.max(1, 1.62 / camera.aspect); CAM.wantDist = Math.max(base * 0.45, Math.min(base * 1.15, CAM.wantDist * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); const base = PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect); CAM.wantDist = Math.max(base * 0.45, Math.min(base * 1.15, CAM.wantDist * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
 window.addEventListener('resize', resize);
 
 // ---------- loop ----------
@@ -336,6 +360,7 @@ function frame(now) {
   if (state && T > nextBird) { const alive = Object.keys(BIRDS).filter(w => state.alive.has(w)); if (alive.length) { const w = alive[Math.floor(Math.random() * alive.length)]; A.birdCall(BIRDS[w], wordObjs[w].def.x / 20, 0.05); } nextBird = T + 2.5 + Math.random() * 4; }
   const r0 = performance.now(); if (!window.__noRender) renderer.render(scene, camera); if (DEBUG && (window.__nf = (window.__nf || 0) + 1) < 6) console.warn('frame ' + window.__nf + ' render ms ' + (performance.now() - r0).toFixed(0) + ' calls ' + renderer.info.render.calls);
   if (DEBUG) window.__info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, ms: dt * 1000 };
+  for (let i = growing.length - 1; i >= 0; i--) { const u = Math.min(1, (performance.now() - growing[i].t0) / 900); const e = 1 - Math.pow(1 - u, 3); growing[i].g.scale.setScalar(Math.max(0.01, e)); if (u >= 1) growing.splice(i, 1); }
   syncTiles();
   if (hover && state && !state.ending && tipKey !== reqIndex + ':' + state.lost.length + ':' + slots.filter(s => s.filled).length) setHover(hover.state === 'used' ? null : hover, lastXY[0], lastXY[1]);
   if (shadowFrames > 0) { shadowFrames--; if (shadowFrames % 3 === 0) renderer.shadowMap.needsUpdate = true; }
@@ -348,8 +373,9 @@ resize(); requestAnimationFrame(frame);
 $('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.reload(); });
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
-$('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a></li>').join('');
+$('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a>: ' + WORDS.filter(d => d.src === s.id).map(d => d.w.toLowerCase()).join(', ') + '</li>').join('');
 document.documentElement.classList.add('ready');
+if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Tap a letter to see its cost. Tap it again to take it. Drag to look around.';
 
 if (DEBUG) {
   window.__perf = (n = 30) => { const gl = renderer.getContext(); gl.finish(); const ts = []; const t0 = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(scene, camera); gl.finish(); ts.push(Math.round(performance.now() - a)); } return { ts: ts.join(','), err: gl.getError(), progs: renderer.info.programs.length, msPerFrame: (performance.now() - t0) / n, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, w: renderer.domElement.width, h: renderer.domElement.height }; };

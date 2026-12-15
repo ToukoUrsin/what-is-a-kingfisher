@@ -179,3 +179,23 @@ export function setupLight(scene, renderer) {
   scene.background = tex; scene.fog = new THREE.Fog('#e8dfc8', 55, 110);
   return { hemi, sun };
 }
+
+// What the town gets for each request, shown when the request is done (small, honest props on the hill).
+export function buildGrowth(scene) {
+  const out = []; const T = new THREE.Vector3(TOWN.x, heightAt(TOWN.x, TOWN.z), TOWN.z);
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+  const add = (g, x, z) => { g.position.set(T.x + x, heightAt(T.x + x, T.z + z), T.z + z); g.visible = false; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); out.push(g); return g; };
+  // BLOG: a lit screen in a window
+  { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.05), M('#cfe8ff', { emissive: '#9fd0ff', emissiveIntensity: 1.2 })); s.position.y = 1.0; g.add(s); const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 0.06), M('#555')); st.position.y = 0.45; g.add(st); add(g, 2.6, 1.3); }
+  // CHATROOM: a hall with every window lit
+  { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.0), M('#e2d6c2')); b.position.y = 0.4; g.add(b); for (const x of [-0.5, 0, 0.5]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.04), M('#ffe08a', { emissive: '#ffc84a', emissiveIntensity: 1.4 })); w.position.set(x, 0.45, 0.52); g.add(w); } add(g, -3.6, 2.4); }
+  // BROADBAND: telegraph poles down the lane, with a cable
+  { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.2, 6), M('#6a5038')); p.position.set(i * 1.9, 1.1, i * 1.3); g.add(p); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.05), M('#6a5038')); arm.position.set(i * 1.9, 2.05, i * 1.3); g.add(arm); } add(g, 4.2, 3.0); }
+  // VOICEMAIL: a phone mast
+  { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 4.2, 6), M('#9aa0a8', { metalness: 0.4 })); m.position.y = 2.1; g.add(m); for (const a of [0, 2.1, 4.2]) { const pnl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.6, 0.3), M('#d8dce0')); pnl.position.set(Math.cos(a) * 0.2, 3.7, Math.sin(a) * 0.2); pnl.rotation.y = -a; g.add(pnl); } add(g, -1.6, -4.6); }
+  // ATTACHMENT: a dish on the school
+  { const g = new THREE.Group(); const d = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3), M('#e8e8e8', { side: THREE.DoubleSide })); d.rotation.x = -1.0; d.position.y = 1.5; g.add(d); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 5), M('#888')); p.position.y = 1.2; g.add(p); add(g, 3.0, -0.4); }
+  // BLACKBERRY: street lamps along the lane
+  { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.6, 5), M('#2a2a2a')); p.position.set(i * 1.5, 0.8, -i * 0.4); g.add(p); const l = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), M('#fff2c0', { emissive: '#ffe08a', emissiveIntensity: 2 })); l.position.set(i * 1.5, 1.65, -i * 0.4); g.add(l); } add(g, -0.5, 3.6); }
+  return out;
+}

@@ -343,7 +343,7 @@ function frame(now) {
 resize(); requestAnimationFrame(frame);
 
 // ---------- screens ----------
-$('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); });
+$('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.reload(); });
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
 $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a></li>').join('');
@@ -356,6 +356,37 @@ if (DEBUG) {
     tilesInfo() { return tiles.map(t => ({ word: t.word, i: t.i, letter: t.letter, state: t.state })); },
     needed() { return slots.filter(s => !s.filled).map(s => s.ch); },
     look(word, dist = 4, pitch = 0.35, yaw = 0) { const g = wordObjs[word].creature.group; for (const w of Object.values(wordObjs)) w.row.visible = false; const bx = new THREE.Box3().setFromObject(g); const c = bx.getCenter(new THREE.Vector3()); CAM.wantTarget.copy(c); CAM.target.copy(CAM.wantTarget); CAM.wantDist = CAM.dist = dist; CAM.wantPitch = CAM.pitch = pitch; CAM.wantYaw = CAM.yaw = yaw; },
+    async exportGLB() {
+      const { GLTFExporter } = await import('../vendor/GLTFExporter.js');
+      const root = new THREE.Group(); root.name = 'valley';
+      const keep = [];
+      // terrain, water, town, stones: the world root; creatures: their groups; rows: rails and bands
+      root.add(world.root.clone(true));
+      for (const w of Object.values(wordObjs)) { const c = w.creature.group.clone(true); c.name = 'creature_' + w.def.w + (w.creature.dead ? '_dead' : ''); c.visible = w.creature.group.visible; root.add(c); }
+      // tiles as real meshes with the atlas
+      tileGroup.updateMatrixWorld(true);
+      const atlasMat = new THREE.MeshStandardMaterial({ map: ATL.tex, roughness: 0.85 });
+      for (const w of Object.values(wordObjs)) {
+        const rg = new THREE.Group(); rg.name = 'word_' + w.def.w;
+        rg.matrix.copy(w.row.matrixWorld); rg.matrix.decompose(rg.position, rg.quaternion, rg.scale);
+        for (const ch of w.row.children) if (ch.isMesh) { const m = ch.clone(); m.material = ch.material.clone(); rg.add(m); }
+        for (const t of w.tiles) {
+          if (t.state === 'used') continue;
+          const g = tileGeo.clone(); const uv = g.attributes.uv; const c = ATL.cells[t.letter]; const fr = g.attributes.aFront;
+          for (let i = 0; i < uv.count; i++) { if (fr.getX(i) > 0.5) uv.setXY(i, c[0] + uv.getX(i) * c[2], c[1] + uv.getY(i) * c[3]); else uv.setXY(i, BL[0] + BL[2] / 2, BL[1] + BL[3] / 2); }
+          g.deleteAttribute('aFront');
+          const mat = atlasMat.clone(); mat.color.copy(t.col);
+          const m = new THREE.Mesh(g, mat); m.name = 'tile_' + t.word + '_' + t.i + '_' + t.letter + '_' + t.state;
+          m.position.copy(t.mesh.position); m.rotation.copy(t.mesh.rotation); rg.add(m);
+        }
+        root.add(rg);
+      }
+      const ex = new GLTFExporter();
+      const buf = await new Promise((res, rej) => ex.parse(root, res, rej, { binary: true }));
+      const bytes = new Uint8Array(buf); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      const meta = { words: WORDS.map(d => ({ w: d.w, x: d.x, z: d.z, kind: d.kind, dead: wordObjs[d.w].creature.dead, gy: heightAt(d.x, d.z) })), town: TOWN, water: WATER_Y, sun: sun.position.toArray(), cam: { pos: camera.position.toArray(), fov: camera.fov, target: CAM.target.toArray() } };
+      return { b64: btoa(s), meta };
+    },
     kill(word) { const t = wordObjs[word].tiles[0]; const r = take(state, word, t.letter, 0); for (const w of r.died) wordObjs[w].creature.kill(); },
     get lost() { return state.lost.map(l => l.word); }, get ending() { return !!(state && state.ending); },
     get state() { return state; }, tiles, wordObjs, takeLetter(word, idx) { const t = wordObjs[word].tiles[idx]; takeTile(t); }, start: () => { $('#begin').click(); }, CAM, get req() { return reqIndex; }, get slots() { return slots; }, ending: () => beginEnding() };

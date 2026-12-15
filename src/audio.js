@@ -57,3 +57,34 @@ export function ending(kept) {
   if (!ctx) return; const notes = kept ? [392, 493.88, 587.33, 783.99] : [392, 349.23, 311.13, 261.63];
   notes.forEach((f, i) => setTimeout(() => tone(f, 2.6, 0.09, 'sine'), i * 700));
 }
+
+// ---- the valley's tune: every living word holds one note; when a word dies its note goes silent ----
+let music = null;
+const SCALE = [0, 2, 4, 7, 9]; // major pentatonic
+function noteFreq(base, i) { const o = Math.floor(i / 5); return base * Math.pow(2, (SCALE[i % 5] + 12 * o) / 12); }
+export function startMusic(words, isAlive) {
+  if (!ctx || music) return;
+  const bus = ctx.createGain(); bus.gain.value = 0.0; bus.connect(master); bus.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 4);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.connect(bus);
+  // a soft hall: a few short delays fed back
+  const dl = ctx.createDelay(1.0); dl.delayTime.value = 0.37; const fb = ctx.createGain(); fb.gain.value = 0.32; const wet = ctx.createGain(); wet.gain.value = 0.35;
+  lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(bus);
+  // each word: a step in a 32-step loop and a pitch, spread so the tune sounds whole when everything lives
+  const steps = 32; const order = words.map((w, i) => i);
+  const plan = order.map((i, k) => ({ w: words[i], step: (k * 7) % steps, pitch: noteFreq(293.66, (k * 3) % 10) }));
+  const pad = [[146.83, 220, 293.66], [130.81, 196, 261.63], [110, 164.81, 220], [123.47, 185, 246.94]];
+  let step = 0, next = ctx.currentTime + 0.2; const spb = 60 / 76 / 2; // eighth notes at 76 bpm
+  function pluckAt(t, f, v) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.001; const g = ctx.createGain(); const g2 = ctx.createGain(); g2.gain.value = 0.25;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7); }
+  function padAt(t, chord, dur) { for (const f of chord) { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.022, t + dur * 0.4); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g); g.connect(lp); o.start(t); o.stop(t + dur + 0.05); } }
+  function tick() {
+    while (next < ctx.currentTime + 0.25) {
+      if (step % 8 === 0) padAt(next, pad[(step / 8) % 4], spb * 8 + 0.4);
+      for (const p of plan) if (p.step === step && isAlive(p.w)) pluckAt(next, p.pitch, 0.05);
+      step = (step + 1) % steps; next += spb;
+    }
+  }
+  const id = setInterval(tick, 60); music = { id, bus };
+}
+export function musicLevel(v, sec = 2) { if (music) music.bus.gain.linearRampToValueAtTime(v, ctx.currentTime + sec); }

@@ -123,16 +123,16 @@ function birdModel(s) {
 function animal(kind, R) {
   const g = new THREE.Group(); let upd;
   if (kind === 'bird-kingfisher') {
-    const perch = mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.6, 5), M('#5a4430')); perch.rotation.z = Math.PI / 2.4; perch.position.set(0, 0.5, 0); g.add(perch);
+    const perch = mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.6, 5), M('#5a4430')); perch.rotation.z = Math.PI / 2.4; perch.position.set(0, 0.5, 0); perch.userData.stay = true; g.add(perch);
     const b = kingfisherModel(); b.position.set(0.2, 0.95, 0); g.add(b);
     let diveT = -1;
     upd = (t, life, away, ctl) => { if (ctl && ctl.dive) { diveT = t; ctl.dive = 0; } let dive = Math.max(0, Math.sin(t * 0.7) - 0.92) * 12; if (diveT >= 0 && t - diveT < 2.4) { const u = (t - diveT) / 2.4; dive = Math.sin(u * Math.PI) * 1.6; b.position.z = Math.sin(u * Math.PI) * 0.4; } b.position.y = 0.95 - dive * 0.5 + away * 3; b.position.x = 0.2 + away * 6; b.rotation.z = -dive * 0.8; b.userData.wings.forEach((w, i) => w.rotation.x = (dive > 0 || away > 0 ? Math.sin(t * 40) * 0.8 : 0) * (i ? -1 : 1)); };
   } else if (kind === 'bird-wren') {
-    const log = mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.0, 7), M('#6a5038')); log.rotation.z = Math.PI / 2; log.position.y = 0.15; g.add(log);
+    const log = mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.0, 7), M('#6a5038')); log.rotation.z = Math.PI / 2; log.position.y = 0.15; log.userData.stay = true; g.add(log);
     const b = birdModel({ back: '#86562e', belly: '#cfa77c', brow: '#e2cfa8', bill: 0.07, billW: 0.014, tail: 0.11, cock: 1.15, size: 0.62, legs: '#b08a6a' }); b.position.set(0, 0.42, 0); g.add(b);
     upd = (t, life, away) => { const hop = Math.abs(Math.sin(t * 3.1)) * 0.08; b.position.set(Math.sin(t * 0.5) * 0.3 + away * 5, 0.42 + hop + away * 2.5, 0); b.rotation.y = Math.sin(t * 0.5) > 0 ? 0 : Math.PI; };
   } else if (kind === 'bird-magpie') {
-    const post = mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), M('#6a5038')); post.position.y = 0.4; g.add(post);
+    const post = mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), M('#6a5038')); post.position.y = 0.4; post.userData.stay = true; g.add(post);
     const b = birdModel({ back: '#151822', belly: '#f2f1ec', patch: '#f2f1ec', gloss: true, wing: '#1c2a44', tail: 0.5, tailW: 0.07, tailC: '#16284a', bill: 0.09, size: 0.95, legs: '#1a1a1a' }); b.position.set(0, 0.95, 0); g.add(b);
     upd = (t, life, away) => { b.rotation.y = Math.sin(t * 0.4) * 0.8; b.position.set(away * 6, 0.95 + away * 3, 0); b.userData.wings.forEach((w, i) => w.rotation.x = away > 0 ? Math.sin(t * 30) * (i ? -1 : 1) : 0); };
   } else if (kind === 'bird-lark') {
@@ -267,7 +267,7 @@ export function buildCreature(word, kind, seed) {
         ca.needsUpdate = true; merged.scale.set(1, 0.6 + 0.4 * this.life, 1);
         if (this.life <= 0) this.life = -1;
       }
-      if (mobile && this.away > 1.1) c.g.visible = false;
+      if (mobile && this.away > 1.1) for (const ch of c.g.children) if (!ch.userData.stay) ch.visible = false;
     },
     kill() { this.dead = true; },
   };

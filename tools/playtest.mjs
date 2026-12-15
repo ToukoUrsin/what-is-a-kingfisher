@@ -34,7 +34,7 @@ for (let r = 0; r < PLAN.length; r++) {
     if (!t) { log.push('STUCK ' + ch); break; }
     const s = await p.evaluate(([w, i]) => window.__game.screenOf(w, i), [t.word, t.i]);
     await p.mouse.move(s.x, s.y, { steps: 3 }); await step(4);
-    if (r === 0 && guard === 1) await shot('hover-first');
+    if (guard === 1) await shot('r' + (r + 1) + '-hover-' + t.word + '-' + t.letter);
     const tip = await p.evaluate(() => document.querySelector('#tip').innerText);
     if (guard <= 2) log.push('r' + r + ' hover ' + t.word + '[' + t.letter + '] tip: ' + tip.replace(/\n/g, ' / '));
     await p.mouse.down(); await p.mouse.up(); await step(14);
@@ -45,7 +45,7 @@ for (let r = 0; r < PLAN.length; r++) {
   await step(60);
   log.push('after r' + r + ' lost=' + (await p.evaluate(() => window.__game.lost)).join(','));
 }
-await step(40); await shot('ask'); await step(110); await shot('river'); await step(80); await shot('end');
+await step(40); await shot('ask'); await step(110); await shot('river'); await step(70); await shot('answer'); await step(160); await shot('end');
 log.push('end text: ' + (await p.evaluate(() => document.querySelector('#end .card').innerText.slice(0, 300))).replace(/\n/g, ' / '));
 writeFileSync(OUT + '/' + TAG + '-log.txt', log.join('\n')); console.log(log.join('\n'));
 await b.close(); srv.close();

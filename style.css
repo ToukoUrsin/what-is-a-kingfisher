@@ -17,6 +17,7 @@ button:hover { background: #4a3e30; }
 #hud.fade #lost, #hud.fade #hint { opacity: 0; transition: opacity 1s; }
 #req { pointer-events: none; margin-top: 12px; background: rgba(247,241,227,0.93); border-radius: 6px; padding: 9px 18px 10px; box-shadow: 0 6px 24px rgba(40,30,10,0.14); text-align: center; opacity: 0; transform: translateY(-10px); transition: all 0.5s; }
 #req.show { opacity: 1; transform: none; }
+#req.show.peek { opacity: 0.16; transition: opacity 0.2s; } /* see the words under the card */
 #req.done { background: rgba(232,244,226,0.95); }
 #req-count { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 #req-who { font-size: 19px; margin: 2px 0 0; }

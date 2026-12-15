@@ -137,7 +137,7 @@ function syncTiles() {
   for (const t of tiles) { inst.setMatrixAt(t.idx, (t.state === 'used' && !t.flying) || !t.mesh.visible || !t.mesh.parent.visible ? _zero : t.mesh.matrixWorld); inst.setColorAt(t.idx, t.col); }
   inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
 }
-function faceRows() { const rs = PUZZLE >= 0 ? 1.25 : 1.12; for (const w of Object.values(wordObjs)) { w.row.rotation.order = 'YXZ'; w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; w.row.scale.setScalar(rs); } }
+function faceRows() { const rs = PUZZLE >= 0 ? 1.25 : 1.3; for (const w of Object.values(wordObjs)) { w.row.rotation.order = 'YXZ'; w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; w.row.scale.setScalar(rs); } }
 
 // ---------- game state ----------
 let state = null; let reqIndex = 0; let slots = []; let busy = false;
@@ -217,7 +217,7 @@ function needIndex(ch) { return slots.findIndex(s => s.ch === ch && !s.filled); 
 function updateLost() {
   const n = state.lost.length;
   $('#lost-n').textContent = n === 0 ? 'Nothing lost yet' : n === 1 ? '1 word lost' : n + ' words lost';
-  const ls = state.lost.slice(-4); $('#lost-list').innerHTML = (state.lost.length > 4 ? '<span class="more">+' + (state.lost.length - 4) + '</span>' : '') + ls.map(l => '<span style="--c:' + wordObjs[l.word].def.col + '">' + l.word + '</span>').join('');
+  const ls = state.lost; $('#lost-list').innerHTML = ls.map(l => '<span style="--c:' + wordObjs[l.word].def.col + '">' + l.word + '</span>').join('');
 }
 function preview(t) {
   // tint tiles that would die
@@ -301,7 +301,8 @@ function requestDone() {
   const r = REQUESTS[reqIndex];
   $('#req').classList.add('done'); A.done(); if (PUZZLE < 0) growTown(reqIndex);
   const cost = state.lost.length - reqStartLost;
-  toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.'), 3600);
+  toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.') + (state.lost.slice(reqStartLost).some(l => l.word === 'KINGFISHER') ? ' One of them was the kingfisher.' : ''), 3600);
+  if (!replaying) try { history.replaceState(null, '', location.pathname + '?' + modeParams() + '&moves=' + moves.join('.') + keepQ()); } catch (e) {}
   busy = true;
   later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else if (PUZZLE >= 0) puzzleEnd(); else beginEnding(); });
 }
@@ -399,6 +400,7 @@ function setHover(t, cx, cy) {
 }
 let drag = null;
 canvas.addEventListener('pointermove', e => {
+  { const rq = $('#req'); const rr = rq.getBoundingClientRect(); rq.classList.toggle('peek', e.pointerType === 'mouse' && e.clientX > rr.left - 8 && e.clientX < rr.right + 8 && e.clientY < rr.bottom + 8); }
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true;
     if (PHONE || drag.pan) { const s = CAM.dist / 900; CAM.wantTarget.x = Math.max(-13, Math.min(13, drag.tx - dx * s)); CAM.wantTarget.z = Math.max(-8, Math.min(7, drag.tz - dy * s * 1.4)); }

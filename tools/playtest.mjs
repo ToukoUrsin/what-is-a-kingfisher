@@ -21,7 +21,10 @@ const step = (n = 10) => p.evaluate(n => window.__step(n, 50), n);
 let shots = 0;
 async function shot(name) { await p.screenshot({ path: OUT + '/' + TAG + '-' + String(++shots).padStart(2, '0') + '-' + name + '.png', timeout: 120000 }).catch(e => log.push('SHOT FAIL ' + name)); }
 for (let r = 0; r < PLAN.length; r++) {
-  const give = PLAN[r];
+  let give = PLAN[r]; let pickIdx = 0;
+  if (!Array.isArray(give)) { pickIdx = give.choose || 0; give = give.words; }
+  const hasChoice = await p.evaluate(() => { const c = document.querySelector('#choice'); return !!c && c.style.display !== 'none' && c.children.length > 0; });
+  if (hasChoice) { await step(10); await shot('r' + (r + 1) + '-choice'); log.push('r' + r + ' choice: ' + (await p.evaluate(() => document.querySelector('#choice').innerText.replace(/\n/g, ' | '))) + ' -> ' + pickIdx); await p.click('#choice-' + pickIdx); await step(20); }
   let guard = 0;
   while (guard++ < 40) {
     const need = await p.evaluate(() => window.__game.needed()); if (!need.length) break;

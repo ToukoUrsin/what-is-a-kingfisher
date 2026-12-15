@@ -4,11 +4,11 @@
  "valley_words": 31,
  "macfarlane_list_words": 24,
  "requests": 6,
- "best_path_found_lost": 11,
+ "best_path_found_lost": 9,
  "greedy_lost": 15,
- "myopic_lost": 13,
- "random_median_lost": 22,
- "random_kingfisher_kept_pct": 22,
+ "myopic_lost": 12,
+ "random_median_lost": 21,
+ "random_kingfisher_kept_pct": 25,
  "children_age": 7,
  "source": "tools/solver-output.txt (P6), src/data.js",
  "hard_requests": 7,
@@ -28,5 +28,8 @@
   8
  ],
  "dictionary_words": 10000,
- "hard_greedy_lost": 16
+ "hard_greedy_lost": 16,
+ "best_path_found_lost_without_choices": 11,
+ "greedy_fewest_missing_choice_lost": 11,
+ "choices": "order 3: BROADBAND or CELEBRITY; order 5: ATTACHMENT or COMMITTEE"
 }

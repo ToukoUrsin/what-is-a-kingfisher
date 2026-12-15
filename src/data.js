@@ -79,11 +79,15 @@ export const REQUESTS = [
   { word: 'BLACKBERRY', who: 'The vicar', want: 'wants a BLACKBERRY.', done: 'The vicar has a BlackBerry.', note: '2009: "Blackberry," the small purplish fruit, is out, and in its place is "BlackBerry," the wireless handheld device. (Christian Science Monitor)' },
 ];
 
-// The fewest words lost on the best path tools/solver.mjs has found (beam search, not a proof); that path keeps the kingfisher.
-export const PAR = 11;
+// Two orders offer a choice: the town asks for one thing or another, and you can only make one.
+// The fewest words lost on the best path tools/solver2.mjs has found (orders 3 and 5 offer a choice) (beam search, not a proof); that path keeps the kingfisher.
+// Without the choices (always the first order) the best found is 11.
+export const PAR = 9;
 // Harder valley: the same six plus CELEBRITY, and no "fewest it can cost" hints. Best path found: 12 (tools/solver-output.txt, P7c).
 export const CELEBRITY_REQ = { word: 'CELEBRITY', who: 'The village fete', want: 'needs a CELEBRITY.', done: 'A celebrity opens the fete.' };
 export const PAR_HARD = 12;
+REQUESTS[2].alt = CELEBRITY_REQ;
+REQUESTS[4].alt = { word: 'COMMITTEE', who: 'The parish council', want: 'wants a COMMITTEE.', done: 'The committee meets on Tuesdays.' };
 
 // Small valleys (puzzle mode). par = the fewest words any order can lose, found by trying every minimal way to pay
 // every order in turn (tools/levels.cjs, exhaustive). greedy = a player who always takes from the word with the most

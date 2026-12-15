@@ -18,6 +18,10 @@ button:hover { background: #4a3e30; }
 #req { pointer-events: none; margin-top: 12px; background: rgba(247,241,227,0.93); border-radius: 6px; padding: 9px 18px 10px; box-shadow: 0 6px 24px rgba(40,30,10,0.14); text-align: center; opacity: 0; transform: translateY(-10px); transition: all 0.5s; }
 #req.show { opacity: 1; transform: none; }
 .direct #title { display: none; }
+#choice { display: flex; gap: 10px; justify-content: center; margin: 8px 0 4px; flex-wrap: wrap; }
+#choice .pick { pointer-events: auto; font: inherit; font-size: 16px; padding: 8px 14px; border-radius: 6px; border: 1px solid #b9a988; background: #fffaf0; color: var(--ink); cursor: pointer; box-shadow: 0 2px 6px rgba(40,30,10,0.12); }
+#choice .pick:hover { background: #fff; border-color: #7a6a4a; }
+@media (max-width: 640px) { #choice .pick { font-size: 13px; padding: 6px 8px; } }
 #req.show.peek { opacity: 0.16; transition: opacity 0.2s; } /* see the words under the card */
 #req.done { background: rgba(232,244,226,0.95); }
 #req-count { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }

@@ -9,14 +9,14 @@ This game is a valley made of the words it dropped. Every plant and animal stand
 The town on the hill wants the words that were added. The only letters are in the valley.
 
 ## How to play
-- The town asks for a word (BLOG, CHATROOM, BROADBAND, VOICEMAIL, ATTACHMENT, BLACKBERRY).
+- The town asks for a word (BLOG, CHATROOM, BROADBAND or CELEBRITY, VOICEMAIL, ATTACHMENT or COMMITTEE, BLACKBERRY). Twice two asks come at once: you make one, and the other goes without.
 - Hover a letter to see what it costs. Click to take it. You see every order the town will make, and you can undo the current one.
-- Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay in the grass, grey, and are free to take later.
+- Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay in the grass, grey, and fly into this order or later ones by themselves.
 - The valley depends on itself. Take the minnow and the newt, and the kingfisher, the otter and the heron starve. Take the heather and the pasture, and the adder has nowhere to live.
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
-- Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there.
+- Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there. Then they ask about one thing you spent.
 
-You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by trying every way to pay, and the obvious play always loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests (CELEBRITY joins them).
+You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by trying every way to pay, and the obvious play always loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
 
 Mouse or touch (tap a letter to see its cost, tap again to take it). Loose letters fly into the order by themselves, so every click is a choice of which word to spend. Drag to turn the valley (on a phone, drag to move it). Sound on.
 
@@ -25,6 +25,6 @@ Mouse or touch (tap a letter to see its cost, tap again to take it). Loose lette
 - Why words had to go: "We are limited by how big the dictionary can be – little hands must be able to handle it" (Vineeta Gupta, head of children's dictionaries at Oxford University Press, to the Daily Telegraph in December 2008, as quoted by the Christian Science Monitor in 2009). Every word in costs a word out. That is the rule this game runs on.
 - A dictionary can't kill a kingfisher. The game turns Macfarlane's worry (children losing the names, and with them the noticing) into a valley where the cost is literal.
 - Who depends on whom is a simplified game rule drawn from real ecology (catkins are hazel and willow flowers; kingfishers eat small fish and tadpoles, so here they live off the minnow and the newt's young; otters and herons eat fish and newts).
-- The best path we have found loses 11 words and keeps the kingfisher (a search over every minimal way to pay each request, keeping the best 600 positions; not a proof). A player who always takes from the word with the most useful letters loses 15, the kingfisher first.
+- Two requests offer a choice of two asks; you make one and the other goes without. The best path we have found loses 9 words and keeps the kingfisher (a search over every minimal way to pay each request and every choice, keeping the best 600 positions; not a proof). A player who always takes from the word with the most useful letters and makes the first ask each time loses 15, the kingfisher first.
 
 Made for Jam for the Planet IV, theme: Everything has a cost.

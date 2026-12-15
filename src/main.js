@@ -146,7 +146,8 @@ function startGame() {
   const lv = PUZZLE >= 0 ? LEVELS[PUZZLE] : null;
   const valley = lv ? lv.pool : WORDS.map(d => d.w);
   state = newState(valley); reqIndex = 0; lostLog.length = 0;
-  if (lv) { REQUESTS = lv.reqs.map(w => REQ6.find(r => r.word === w) || EXTRA_REQ[w]); PAR = lv.par; }
+  if (lv) { REQUESTS = lv.reqs.map(w => REQ6.find(r => r.word === w) || EXTRA_REQ[w]).map(r => ({ ...r, alt: undefined })); PAR = lv.par; }
+  else REQUESTS = REQUESTS.slice(); // choices replace entries in this copy
   for (const t of tiles) { t.state = 'alive'; t.mesh.visible = valley.includes(t.word); t.col.set('#ffffff'); t.mesh.position.copy(t.base); }
   for (const w of Object.values(wordObjs)) { w.creature.dead = false; const on = valley.includes(w.def.w); w.row.visible = on; w.creature.group.visible = on; }
   if (lv) fitLevel(lv);
@@ -192,11 +193,27 @@ function fewestNow(word) {
 }
 function starveAll(dead) { let ch = true; while (ch) { ch = false; for (const w of state.valley) { if (dead.has(w)) continue; const nd = (NEEDS[w] || []).filter(x => state.valley.includes(x)); if (nd.length && nd.every(x => dead.has(x))) { dead.add(w); ch = true; } } } return [...dead]; }
 let reqStartLost = 0, reqFewest = 0;
-function showRequest() {
+let choosing = false;
+function showRequest(keepStart = false) {
   const r = REQUESTS[reqIndex];
-  reqStartLost = state.lost.length; reqStartMove = moves.length; reqFewest = fewestNow(r.word);
-  slots = r.word.split('').map(ch => ({ ch, filled: null }));
+  if (!keepStart) { reqStartLost = state.lost.length; reqStartMove = moves.length; }
   const el = $('#req');
+  if (r.alt) { // two asks, one order: the player chooses which to make
+    choosing = true; slots = []; $('#slots').innerHTML = ''; $('#toast').classList.remove('show');
+    $('#req-count').textContent = 'Request ' + (reqIndex + 1) + ' of ' + REQUESTS.length;
+    $('#req-who').textContent = 'Two asks at once. Make one; the other goes without.';
+    const box = $('#choice'); box.innerHTML = ''; box.style.display = '';
+    [r, r.alt].forEach((o, i) => { const b = document.createElement('button'); b.className = 'pick'; b.id = 'choice-' + i; b.innerHTML = o.who + ' ' + o.want.replace(o.word, '<b>' + o.word + '</b>'); b.addEventListener('click', () => choose(i)); box.appendChild(b); });
+    $('#req-note').textContent = 'Choose before you take a letter. What each one costs depends on what you have left.';
+    const next = REQUESTS.slice(reqIndex + 1).map(x => x.alt ? x.word + ' or ' + x.alt.word : x.word);
+    $('#req-next').textContent = next.length ? 'Then: ' + next.join(', ') : 'Last one.';
+    $('#undo').style.display = reqIndex > 0 ? '' : 'none';
+    el.classList.remove('done'); el.classList.add('show'); updateLost();
+    return;
+  }
+  choosing = false; $('#choice').style.display = 'none';
+  reqFewest = fewestNow(r.word);
+  slots = r.word.split('').map(ch => ({ ch, filled: null }));
   $('#req-count').textContent = 'Request ' + (reqIndex + 1) + ' of ' + REQUESTS.length;
   $('#req-who').innerHTML = r.who + ' ' + r.want.replace(r.word, '<b>' + r.word + '</b>');
   const box = $('#slots'); box.innerHTML = '';
@@ -205,8 +222,8 @@ function showRequest() {
   const lvh = PUZZLE >= 0 && reqIndex === 0 ? LEVELS[PUZZLE].hint + ' ' : '';
   $('#req-count').textContent = PUZZLE >= 0 ? (PHONE ? (PUZZLE + 1) + '/' + LEVELS.length + ' ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + '/' + REQUESTS.length : '') : 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '')) : $('#req-count').textContent;
   const parLine = PUZZLE >= 0 && reqIndex === 0 ? 'Fewest possible here: ' + LEVELS[PUZZLE].par + ' words. ' : '';
-  $('#req-note').textContent = lvh + parLine + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
-  const next = REQUESTS.slice(reqIndex + 1).map(x => x.word);
+  $('#req-note').textContent = lvh + parLine + (r.passed ? r.passed.who + ' goes without. ' : '') + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
+  const next = REQUESTS.slice(reqIndex + 1).map(x => x.alt ? x.word + ' or ' + x.alt.word : x.word);
   $('#req-next').textContent = next.length ? 'Then: ' + next.join(', ') : 'Last one.';
   $('#undo').style.display = reqIndex > 0 || moves.length > reqStartMove ? '' : 'none';
 
@@ -253,6 +270,7 @@ function whyLine(w) { const n = NEEDS[w]; if (!n) return ''; return '<div class=
 const moves = []; let reqStartMove = 0; let replaying = false;
 function takeTile(t, auto = false) {
   if (!replaying && !auto && (busy || !state || state.ending)) return;
+  if (choosing) { if (!auto && !replaying) toast('Choose one of the two orders first.'); return; }
   if (t.state === 'used') return;
   const si = needIndex(t.letter);
   if (si < 0) { t.shake = 1; A.nope(); toast('The town needs no ' + t.letter + ' right now.'); return; }
@@ -282,7 +300,19 @@ function takeTile(t, auto = false) {
   if (!auto) autoFill();
   if (!auto) checkDone(900);
 }
-function checkDone(ms) { if (slots.every(s => s.filled)) { if (replaying) { if (PUZZLE < 0) growTown(reqIndex); reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); } else { busy = true; later(ms, requestDone); } } }
+function choose(i) {
+  if (!choosing || (!replaying && busy)) return;
+  const r = REQUESTS[reqIndex]; const pick = i ? r.alt : r; const other = i ? r : r.alt;
+  REQUESTS[reqIndex] = { ...pick, alt: undefined, passed: other };
+  moves.push(-1 - i); choosing = false; if (!replaying) A.pluck();
+  showRequest(true);
+}
+function checkDone(ms) { if (choosing || !slots.length) return;
+  // a dead end: a letter the order still needs is nowhere in the valley (loose or living)
+  const gone = slots.filter(s => !s.filled).map(s => s.ch).find(ch => !tiles.some(x => x.letter === ch && x.state !== 'used' && x.mesh.visible && x.mesh.parent.visible));
+  if (gone && !replaying) { const r = REQUESTS[reqIndex]; refused.push(r.word); toast('There is no ' + gone + ' left in the valley. ' + r.who + ' goes without.', 4200); busy = true;
+    later(4200, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else if (PUZZLE >= 0) puzzleEnd(); else beginEnding(); }); return; }
+  if (slots.every(s => s.filled)) { if (replaying) { if (PUZZLE < 0) growTown(reqIndex); reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); } else { busy = true; later(ms, requestDone); } } }
 // loose letters are free and all alike, so they fly into the order by themselves (no choice is lost)
 function autoFill() {
   for (const s of slots) { if (s.filled) continue; const x = tiles.find(x => x.state === 'spare' && x.letter === s.ch && x.mesh.visible && x.mesh.parent.visible); if (x) takeTile(x, true); }
@@ -336,7 +366,7 @@ function bootFromUrl() {
   else if (Q.get('mode') === 'hard') $('#hard').click();
   else if (Q.get('mode') === 'valley') startWhole();
   else return;
-  if (mv.length) { replaying = true; for (const i of mv) { const t = tiles[i]; if (t && t.state !== 'used' && needIndex(t.letter) >= 0) takeTile(t); } replaying = false; updateLost(); }
+  if (mv.length) { replaying = true; for (const i of mv) { if (i < 0) { choose(-1 - i); continue; } const t = tiles[i]; if (t && t.state !== 'used' && needIndex(t.letter) >= 0) takeTile(t); } replaying = false; updateLost(); }
 }
 setTimeout(bootFromUrl, 50);
 
@@ -417,7 +447,7 @@ function setHover(t, cx, cy) {
 }
 let drag = null;
 canvas.addEventListener('pointermove', e => {
-  { const rq = $('#req'); const rr = rq.getBoundingClientRect(); rq.classList.toggle('peek', e.pointerType === 'mouse' && e.clientX > rr.left - 8 && e.clientX < rr.right + 8 && e.clientY < rr.bottom + 8); }
+  { const rq = $('#req'); const rr = rq.getBoundingClientRect(); rq.classList.toggle('peek', !choosing && e.pointerType === 'mouse' && e.clientX > rr.left - 8 && e.clientX < rr.right + 8 && e.clientY < rr.bottom + 8); }
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true; setHover(null);
     if (PHONE || drag.pan) { const s = CAM.dist / 900; CAM.wantTarget.x = Math.max(-13, Math.min(13, drag.tx - dx * s)); CAM.wantTarget.z = Math.max(-8, Math.min(7, drag.tz - dy * s * 1.4)); }
@@ -498,7 +528,7 @@ function frame(now) {
 resize(); requestAnimationFrame(frame);
 
 // ---------- screens ----------
-$('#hard').addEventListener('click', () => { HARD = true; PUZZLE = -1; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)]; PAR = PAR_HARD; startWhole(); });
+$('#hard').addEventListener('click', () => { HARD = true; PUZZLE = -1; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)].map(r => ({ ...r, alt: undefined })); PAR = PAR_HARD; startWhole(); });
 function startWhole() { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
 $('#begin').addEventListener('click', () => { if (!Q.get('mode')) { startPuzzles(0); return; } A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.href = location.pathname + '?' + modeParams() + keepQ(); });

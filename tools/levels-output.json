@@ -6,6 +6,70 @@
     "BLUEBELL",
     "MINNOW",
     "OTTER",
+    "KINGFISHER"
+   ],
+   "reqs": [
+    "BLOG"
+   ],
+   "par": 3,
+   "greedy": 5,
+   "trap": 2,
+   "nOpt": 2,
+   "opt": [
+    [
+     "MAGPIE",
+     "BLUEBELL",
+     "OTTER"
+    ]
+   ],
+   "gp": [
+    [
+     "BLUEBELL",
+     "MAGPIE",
+     "MINNOW",
+     "OTTER",
+     "KINGFISHER"
+    ]
+   ]
+  },
+  {
+   "pool": [
+    "MAGPIE",
+    "BLUEBELL",
+    "MINNOW",
+    "KINGFISHER",
+    "HERON"
+   ],
+   "reqs": [
+    "BLOG"
+   ],
+   "par": 3,
+   "greedy": 5,
+   "trap": 2,
+   "nOpt": 2,
+   "opt": [
+    [
+     "MAGPIE",
+     "BLUEBELL",
+     "HERON"
+    ]
+   ],
+   "gp": [
+    [
+     "BLUEBELL",
+     "MAGPIE",
+     "MINNOW",
+     "KINGFISHER",
+     "HERON"
+    ]
+   ]
+  },
+  {
+   "pool": [
+    "MAGPIE",
+    "BLUEBELL",
+    "MINNOW",
+    "OTTER",
     "HERON"
    ],
    "reqs": [
@@ -31,82 +95,20 @@
      "HERON"
     ]
    ]
-  },
-  {
-   "pool": [
-    "MAGPIE",
-    "BLUEBELL",
-    "ASH",
-    "KINGFISHER",
-    "MINNOW"
-   ],
-   "reqs": [
-    "BLOG"
-   ],
-   "par": 3,
-   "greedy": 4,
-   "trap": 1,
-   "nOpt": 1,
-   "opt": [
-    [
-     "BLUEBELL",
-     "KINGFISHER",
-     "MINNOW"
-    ]
-   ],
-   "gp": [
-    [
-     "BLUEBELL",
-     "MAGPIE",
-     "KINGFISHER",
-     "MINNOW"
-    ]
-   ]
-  },
-  {
-   "pool": [
-    "MAGPIE",
-    "BLUEBELL",
-    "CLOVER",
-    "NECTAR",
-    "MINNOW"
-   ],
-   "reqs": [
-    "BLOG"
-   ],
-   "par": 3,
-   "greedy": 4,
-   "trap": 1,
-   "nOpt": 1,
-   "opt": [
-    [
-     "MAGPIE",
-     "BLUEBELL",
-     "MINNOW"
-    ]
-   ],
-   "gp": [
-    [
-     "BLUEBELL",
-     "MAGPIE",
-     "CLOVER",
-     "NECTAR"
-    ]
-   ]
   }
  ],
  "L2": [
   {
    "pool": [
-    "KINGFISHER",
-    "MINNOW",
-    "MAGPIE",
-    "NECTAR",
-    "COWSLIP",
-    "BLUEBELL"
+    "HAZEL",
+    "CATKIN",
+    "WILLOW",
+    "MISTLETOE",
+    "CLOVER",
+    "OTTER"
    ],
    "reqs": [
-    "BLOG"
+    "CHATROOM"
    ],
    "par": 3,
    "greedy": 4,
@@ -114,278 +116,88 @@
    "nOpt": 1,
    "opt": [
     [
-     "KINGFISHER",
-     "MINNOW",
-     "BLUEBELL"
+     "HAZEL",
+     "MISTLETOE",
+     "CLOVER"
     ]
    ],
    "gp": [
     [
-     "COWSLIP",
-     "KINGFISHER",
-     "NECTAR",
-     "BLUEBELL"
+     "CATKIN",
+     "MISTLETOE",
+     "CLOVER",
+     "HAZEL"
     ]
    ]
   },
   {
    "pool": [
-    "KINGFISHER",
-    "MINNOW",
-    "MAGPIE",
-    "WILLOW",
+    "HAZEL",
     "CATKIN",
+    "WILLOW",
+    "MISTLETOE",
+    "CLOVER",
+    "MAGPIE"
+   ],
+   "reqs": [
+    "CHATROOM"
+   ],
+   "par": 3,
+   "greedy": 4,
+   "trap": 1,
+   "nOpt": 1,
+   "opt": [
+    [
+     "HAZEL",
+     "MISTLETOE",
+     "CLOVER"
+    ]
+   ],
+   "gp": [
+    [
+     "CATKIN",
+     "MISTLETOE",
+     "CLOVER",
+     "HAZEL"
+    ]
+   ]
+  },
+  {
+   "pool": [
+    "HAZEL",
+    "CATKIN",
+    "WILLOW",
+    "MINNOW",
+    "VIOLET",
     "BLACKBERRY"
    ],
    "reqs": [
-    "BLOG"
+    "CHATROOM"
    ],
-   "par": 3,
-   "greedy": 4,
+   "par": 4,
+   "greedy": 5,
    "trap": 1,
    "nOpt": 1,
    "opt": [
     [
-     "KINGFISHER",
+     "HAZEL",
      "MINNOW",
+     "VIOLET",
      "BLACKBERRY"
     ]
    ],
    "gp": [
     [
-     "WILLOW",
      "CATKIN",
-     "KINGFISHER",
-     "BLACKBERRY"
-    ]
-   ]
-  },
-  {
-   "pool": [
-    "KINGFISHER",
-    "MINNOW",
-    "MAGPIE",
-    "HERON",
-    "BLUEBELL",
-    "FERN"
-   ],
-   "reqs": [
-    "BLOG"
-   ],
-   "par": 3,
-   "greedy": 4,
-   "trap": 1,
-   "nOpt": 2,
-   "opt": [
-    [
-     "KINGFISHER",
-     "HERON",
-     "BLUEBELL"
-    ]
-   ],
-   "gp": [
-    [
-     "BLUEBELL",
-     "KINGFISHER",
      "MINNOW",
-     "HERON"
+     "HAZEL",
+     "WILLOW",
+     "BLACKBERRY"
     ]
    ]
   }
  ],
  "L3": [
-  {
-   "pool": [
-    "HAZEL",
-    "CATKIN",
-    "WILLOW",
-    "MINNOW",
-    "NECTAR",
-    "COWSLIP"
-   ],
-   "reqs": [
-    "CHATROOM"
-   ],
-   "par": 4,
-   "greedy": 5,
-   "trap": 1,
-   "nOpt": 1,
-   "opt": [
-    [
-     "HAZEL",
-     "MINNOW",
-     "NECTAR",
-     "COWSLIP"
-    ]
-   ],
-   "gp": [
-    [
-     "NECTAR",
-     "MINNOW",
-     "HAZEL",
-     "CATKIN",
-     "WILLOW"
-    ]
-   ]
-  },
-  {
-   "pool": [
-    "HAZEL",
-    "CATKIN",
-    "WILLOW",
-    "CONKER",
-    "MAGPIE",
-    "NECTAR"
-   ],
-   "reqs": [
-    "CHATROOM"
-   ],
-   "par": 5,
-   "greedy": 6,
-   "trap": 1,
-   "nOpt": 1,
-   "opt": [
-    [
-     "HAZEL",
-     "CATKIN",
-     "WILLOW",
-     "CONKER",
-     "MAGPIE"
-    ]
-   ],
-   "gp": [
-    [
-     "NECTAR",
-     "HAZEL",
-     "CATKIN",
-     "WILLOW",
-     "CONKER",
-     "MAGPIE"
-    ]
-   ]
-  },
-  {
-   "pool": [
-    "HAZEL",
-    "CATKIN",
-    "WILLOW",
-    "LARK",
-    "MISTLETOE",
-    "COWSLIP"
-   ],
-   "reqs": [
-    "CHATROOM"
-   ],
-   "par": 4,
-   "greedy": 5,
-   "trap": 1,
-   "nOpt": 1,
-   "opt": [
-    [
-     "HAZEL",
-     "LARK",
-     "MISTLETOE",
-     "COWSLIP"
-    ]
-   ],
-   "gp": [
-    [
-     "CATKIN",
-     "MISTLETOE",
-     "HAZEL",
-     "WILLOW",
-     "LARK"
-    ]
-   ]
-  }
- ],
- "L4": [
-  {
-   "pool": [
-    "MAGPIE",
-    "ACORN",
-    "NECTAR",
-    "BUTTERCUP",
-    "OTTER",
-    "COWSLIP",
-    "BEECH"
-   ],
-   "reqs": [
-    "BLOG",
-    "CHATROOM"
-   ],
-   "par": 5,
-   "greedy": 7,
-   "trap": 2,
-   "nOpt": 1,
-   "opt": [
-    [
-     "MAGPIE",
-     "COWSLIP",
-     "BEECH"
-    ],
-    [
-     "ACORN",
-     "OTTER"
-    ]
-   ],
-   "gp": [
-    [
-     "COWSLIP",
-     "MAGPIE",
-     "NECTAR",
-     "BUTTERCUP"
-    ],
-    [
-     "ACORN",
-     "OTTER",
-     "BEECH"
-    ]
-   ]
-  },
-  {
-   "pool": [
-    "MAGPIE",
-    "MISTLETOE",
-    "NECTAR",
-    "BUTTERCUP",
-    "BEECH",
-    "WILLOW",
-    "SYCAMORE"
-   ],
-   "reqs": [
-    "BLOG",
-    "CHATROOM"
-   ],
-   "par": 5,
-   "greedy": 7,
-   "trap": 2,
-   "nOpt": 2,
-   "opt": [
-    [
-     "MAGPIE",
-     "MISTLETOE",
-     "BEECH"
-    ],
-    [
-     "WILLOW",
-     "SYCAMORE"
-    ]
-   ],
-   "gp": [
-    [
-     "MISTLETOE",
-     "MAGPIE",
-     "NECTAR",
-     "BUTTERCUP"
-    ],
-    [
-     "BEECH",
-     "WILLOW",
-     "SYCAMORE"
-    ]
-   ]
-  },
   {
    "pool": [
     "MAGPIE",
@@ -428,152 +240,152 @@
      "BEECH"
     ]
    ]
-  }
- ],
- "L5": [],
- "L6": [
+  },
   {
    "pool": [
+    "MAGPIE",
+    "BLUEBELL",
     "MINNOW",
-    "KINGFISHER",
-    "OTTER",
     "HERON",
-    "CLOVER",
     "BLACKBERRY",
-    "DANDELION",
-    "MAGPIE"
+    "MISTLETOE",
+    "KINGFISHER"
    ],
    "reqs": [
-    "VOICEMAIL",
-    "BLOG"
+    "BLOG",
+    "CHATROOM"
    ],
-   "par": 4,
+   "par": 5,
    "greedy": 7,
-   "trap": 3,
+   "trap": 2,
+   "nOpt": 3,
+   "opt": [
+    [
+     "MINNOW",
+     "HERON",
+     "BLACKBERRY",
+     "KINGFISHER"
+    ],
+    [
+     "MISTLETOE"
+    ]
+   ],
+   "gp": [
+    [
+     "BLUEBELL",
+     "MAGPIE",
+     "MINNOW",
+     "HERON",
+     "KINGFISHER"
+    ],
+    [
+     "MISTLETOE",
+     "BLACKBERRY"
+    ]
+   ]
+  },
+  {
+   "pool": [
+    "MAGPIE",
+    "HAZEL",
+    "BEECH",
+    "CYGNET",
+    "SYCAMORE",
+    "ACORN",
+    "CLOVER"
+   ],
+   "reqs": [
+    "BLOG",
+    "CHATROOM"
+   ],
+   "par": 5,
+   "greedy": 6,
+   "trap": 1,
    "nOpt": 1,
    "opt": [
     [
-     "CLOVER",
-     "DANDELION",
-     "MAGPIE"
+     "BEECH",
+     "CYGNET",
+     "CLOVER"
     ],
     [
-     "BLACKBERRY"
+     "SYCAMORE",
+     "ACORN"
     ]
    ],
    "gp": [
     [
      "CLOVER",
      "MAGPIE",
-     "MINNOW",
-     "KINGFISHER",
-     "OTTER",
-     "HERON"
+     "BEECH"
     ],
     [
-     "BLACKBERRY"
-    ]
-   ]
-  },
-  {
-   "pool": [
-    "MINNOW",
-    "KINGFISHER",
-    "OTTER",
-    "HERON",
-    "BEECH",
-    "BLUEBELL",
-    "SYCAMORE",
-    "VIOLET"
-   ],
-   "reqs": [
-    "VOICEMAIL",
-    "BLOG"
-   ],
-   "par": 4,
-   "greedy": 7,
-   "trap": 3,
-   "nOpt": 1,
-   "opt": [
-    [
-     "KINGFISHER",
+     "CYGNET",
      "SYCAMORE",
-     "VIOLET"
-    ],
-    [
-     "BLUEBELL"
-    ]
-   ],
-   "gp": [
-    [
-     "SYCAMORE",
-     "VIOLET",
-     "MINNOW",
-     "KINGFISHER",
-     "OTTER",
-     "HERON"
-    ],
-    [
-     "BLUEBELL"
-    ]
-   ]
-  },
-  {
-   "pool": [
-    "MINNOW",
-    "KINGFISHER",
-    "OTTER",
-    "HERON",
-    "BLACKBERRY",
-    "SYCAMORE",
-    "CLOVER",
-    "VIOLET"
-   ],
-   "reqs": [
-    "VOICEMAIL",
-    "BLOG"
-   ],
-   "par": 4,
-   "greedy": 7,
-   "trap": 3,
-   "nOpt": 2,
-   "opt": [
-    [
-     "KINGFISHER",
-     "SYCAMORE",
-     "CLOVER"
-    ],
-    [
-     "BLACKBERRY"
-    ]
-   ],
-   "gp": [
-    [
-     "SYCAMORE",
-     "VIOLET",
-     "MINNOW",
-     "KINGFISHER",
-     "OTTER",
-     "HERON"
-    ],
-    [
-     "BLACKBERRY"
+     "ACORN"
     ]
    ]
   }
  ],
- "L7": [
+ "L4": [],
+ "L5": [
   {
    "pool": [
     "HEATHER",
     "ADDER",
+    "PASTURE",
+    "MAGPIE",
+    "CYGNET",
+    "LARK",
     "MISTLETOE",
+    "ACORN",
+    "ASH"
+   ],
+   "reqs": [
+    "ATTACHMENT",
+    "CHATROOM"
+   ],
+   "par": 5,
+   "greedy": 8,
+   "trap": 3,
+   "nOpt": 2,
+   "opt": [
+    [
+     "HEATHER",
+     "MAGPIE",
+     "CYGNET",
+     "MISTLETOE"
+    ],
+    [
+     "ACORN"
+    ]
+   ],
+   "gp": [
+    [
+     "HEATHER",
+     "CYGNET",
+     "ADDER",
+     "PASTURE",
+     "LARK",
+     "MAGPIE"
+    ],
+    [
+     "MISTLETOE",
+     "ACORN"
+    ]
+   ]
+  },
+  {
+   "pool": [
+    "HEATHER",
+    "ADDER",
     "PASTURE",
     "MINNOW",
-    "OTTER",
     "MAGPIE",
-    "CONKER",
-    "BUTTERCUP"
+    "BLACKBERRY",
+    "VIOLET",
+    "BUTTERCUP",
+    "IVY"
    ],
    "reqs": [
     "ATTACHMENT",
@@ -586,27 +398,27 @@
    "opt": [
     [
      "HEATHER",
-     "ADDER",
-     "MISTLETOE",
-     "CONKER"
-    ],
-    [
+     "MINNOW",
      "MAGPIE",
      "BUTTERCUP"
+    ],
+    [
+     "BLACKBERRY",
+     "VIOLET"
     ]
    ],
    "gp": [
     [
      "HEATHER",
-     "ADDER",
-     "MISTLETOE",
-     "CONKER"
+     "BUTTERCUP",
+     "MINNOW",
+     "ADDER"
     ],
     [
      "PASTURE",
-     "MINNOW",
-     "OTTER",
-     "BUTTERCUP"
+     "MAGPIE",
+     "BLACKBERRY",
+     "VIOLET"
     ]
    ]
   },
@@ -614,91 +426,175 @@
    "pool": [
     "HEATHER",
     "ADDER",
-    "OTTER",
-    "DANDELION",
-    "NEWT",
-    "CLOVER",
-    "SYCAMORE",
     "PASTURE",
-    "MISTLETOE"
+    "NECTAR",
+    "CYGNET",
+    "SYCAMORE",
+    "MAGPIE",
+    "COWSLIP",
+    "OTTER"
    ],
    "reqs": [
     "ATTACHMENT",
     "CHATROOM"
    ],
-   "par": 6,
+   "par": 5,
    "greedy": 7,
-   "trap": 1,
-   "nOpt": 2,
+   "trap": 2,
+   "nOpt": 4,
    "opt": [
     [
      "HEATHER",
-     "ADDER",
-     "NEWT",
-     "SYCAMORE",
-     "MISTLETOE"
-    ],
-    [
-     "CLOVER"
-    ]
-   ],
-   "gp": [
-    [
-     "HEATHER",
-     "ADDER",
-     "MISTLETOE",
-     "DANDELION",
-     "CLOVER"
-    ],
-    [
+     "NECTAR",
      "SYCAMORE",
      "OTTER"
+    ],
+    [
+     "MAGPIE"
+    ]
+   ],
+   "gp": [
+    [
+     "NECTAR",
+     "HEATHER",
+     "ADDER",
+     "PASTURE",
+     "SYCAMORE"
+    ],
+    [
+     "OTTER",
+     "MAGPIE"
+    ]
+   ]
+  }
+ ],
+ "L6": [
+  {
+   "pool": [
+    "NECTAR",
+    "BLUEBELL",
+    "DANDELION",
+    "BLACKBERRY",
+    "COWSLIP",
+    "WILLOW",
+    "ASH",
+    "MAGPIE"
+   ],
+   "reqs": [
+    "BROADBAND",
+    "BLOG"
+   ],
+   "par": 5,
+   "greedy": 6,
+   "trap": 1,
+   "nOpt": 1,
+   "opt": [
+    [
+     "DANDELION",
+     "BLACKBERRY"
+    ],
+    [
+     "BLUEBELL",
+     "WILLOW",
+     "MAGPIE"
+    ]
+   ],
+   "gp": [
+    [
+     "DANDELION",
+     "BLACKBERRY"
+    ],
+    [
+     "BLUEBELL",
+     "NECTAR",
+     "COWSLIP",
+     "MAGPIE"
     ]
    ]
   },
   {
    "pool": [
-    "HEATHER",
-    "ADDER",
-    "MISTLETOE",
-    "MINNOW",
-    "LARK",
-    "NEWT",
-    "SYCAMORE",
-    "COWSLIP",
-    "VIOLET"
+    "NECTAR",
+    "BLUEBELL",
+    "DANDELION",
+    "BUTTERCUP",
+    "MAGPIE",
+    "HAZEL",
+    "CLOVER",
+    "MINNOW"
    ],
    "reqs": [
-    "ATTACHMENT",
-    "CHATROOM"
+    "BROADBAND",
+    "BLOG"
    ],
-   "par": 6,
-   "greedy": 7,
+   "par": 5,
+   "greedy": 6,
    "trap": 1,
-   "nOpt": 2,
+   "nOpt": 1,
    "opt": [
     [
-     "HEATHER",
-     "ADDER",
-     "MISTLETOE",
-     "NEWT",
-     "SYCAMORE"
+     "BLUEBELL",
+     "DANDELION",
+     "BUTTERCUP",
+     "MAGPIE"
     ],
     [
-     "COWSLIP"
+     "MINNOW"
     ]
    ],
    "gp": [
     [
-     "HEATHER",
-     "ADDER",
-     "MISTLETOE",
-     "MINNOW",
-     "SYCAMORE"
+     "DANDELION",
+     "NECTAR",
+     "BLUEBELL"
     ],
     [
-     "NEWT",
-     "COWSLIP"
+     "BUTTERCUP",
+     "MAGPIE",
+     "CLOVER"
+    ]
+   ]
+  },
+  {
+   "pool": [
+    "NECTAR",
+    "BLUEBELL",
+    "DANDELION",
+    "BLACKBERRY",
+    "CATKIN",
+    "CYGNET",
+    "CLOVER",
+    "BEECH"
+   ],
+   "reqs": [
+    "BROADBAND",
+    "BLOG"
+   ],
+   "par": 5,
+   "greedy": 6,
+   "trap": 1,
+   "nOpt": 1,
+   "opt": [
+    [
+     "DANDELION",
+     "BLACKBERRY"
+    ],
+    [
+     "CYGNET",
+     "CLOVER",
+     "BEECH"
+    ]
+   ],
+   "gp": [
+    [
+     "DANDELION",
+     "BLACKBERRY"
+    ],
+    [
+     "BLUEBELL",
+     "CYGNET",
+     "NECTAR",
+     "CLOVER"
     ]
    ]
   }

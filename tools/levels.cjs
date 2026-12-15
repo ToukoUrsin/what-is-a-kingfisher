@@ -1,6 +1,6 @@
 
 const WORDLIST = ["ASH","BEECH","SYCAMORE","HAZEL","CATKIN","ACORN","CONKER","MISTLETOE","IVY","FERN","BLUEBELL","WREN","MAGPIE","WILLOW","KINGFISHER","HERON","OTTER","MINNOW","NEWT","CYGNET","PASTURE","LARK","BUTTERCUP","COWSLIP","DANDELION","CLOVER","VIOLET","NECTAR","BLACKBERRY","HEATHER","ADDER"];
-const NEEDS = {"CATKIN":["HAZEL","WILLOW"],"NECTAR":["BLUEBELL","BUTTERCUP","COWSLIP","DANDELION","HEATHER","CLOVER","VIOLET","BLACKBERRY"],"HERON":["MINNOW","NEWT"],"KINGFISHER":["MINNOW"],"OTTER":["MINNOW"],"ADDER":["HEATHER"],"LARK":["PASTURE"],"MISTLETOE":["ASH","WILLOW","HAZEL","SYCAMORE","BEECH"],"WREN":["IVY","BLACKBERRY","FERN"]};
+const NEEDS = {"CATKIN":["HAZEL","WILLOW"],"NECTAR":["BLUEBELL","BUTTERCUP","COWSLIP","DANDELION","HEATHER","CLOVER","VIOLET","BLACKBERRY"],"HERON":["MINNOW","NEWT"],"KINGFISHER":["MINNOW","NEWT"],"OTTER":["MINNOW","NEWT"],"ADDER":["HEATHER","PASTURE"],"LARK":["PASTURE"],"MISTLETOE":["ASH","WILLOW","HAZEL","SYCAMORE","BEECH"],"WREN":["IVY","BLACKBERRY","FERN"]};
 const lc = s => { const c={}; for (const ch of s) c[ch]=(c[ch]||0)+1; return c; };
 function starve(valley, dead){ const d=new Set(dead); let ch=true; while(ch){ch=false; for(const w of valley){ if(d.has(w)) continue; const n=(NEEDS[w]||[]).filter(x=>valley.includes(x)); if(n.length&&n.every(x=>d.has(x))){d.add(w);ch=true;}}} return d; }
 function solveLevel(valley, reqs){
@@ -40,17 +40,16 @@ function gen(reqs, size, seed, must=[], tries=1500){ const R=rnd(seed); const ou
 
 const res = {};
 const specs = {
- L1: [['BLOG'],5,['MAGPIE','BLUEBELL']],
- L2: [['BLOG'],6,['KINGFISHER','MINNOW','MAGPIE']],
- L3: [['CHATROOM'],6,['HAZEL','CATKIN','WILLOW']],
- L4: [['BLOG','CHATROOM'],7,['MAGPIE']],
- L5: [['BROADBAND'],7,['NECTAR','BLUEBELL','DANDELION']],
- L6: [['VOICEMAIL','BLOG'],8,['MINNOW','KINGFISHER','OTTER','HERON']],
- L7: [['ATTACHMENT','CHATROOM'],9,['HEATHER','ADDER']],
+ L1: [['BLOG'],5,['MAGPIE','BLUEBELL','MINNOW']],
+ L2: [['CHATROOM'],6,['HAZEL','CATKIN','WILLOW']],
+ L3: [['BLOG','CHATROOM'],7,['MAGPIE']],
+ L4: [['VOICEMAIL','BLOG'],8,['MINNOW','NEWT','KINGFISHER','OTTER','HERON']],
+ L5: [['ATTACHMENT','CHATROOM'],9,['HEATHER','ADDER','PASTURE']],
+ L6: [['BROADBAND','BLOG'],8,['NECTAR','BLUEBELL','DANDELION']],
 };
 for (const [k,[reqs,size,must]] of Object.entries(specs)) {
   const all = gen(reqs,size,k.charCodeAt(1)*7+3,must, size>=8?500:1500);
-  res[k] = all.filter(x=>x.trap>=(k==='L1'?0:1)).sort((a,b)=>(b.trap-a.trap)||(a.nOpt-b.nOpt)).slice(0,3);
+  res[k] = all.filter(x=>x.trap>=1 && (k!=='L4' || !x.opt.flat().includes('KINGFISHER'))).sort((a,b)=>(b.trap-a.trap)||(a.nOpt-b.nOpt)).slice(0,3);
 }
 require('fs').writeFileSync('levels-gen.json', JSON.stringify(res,null,1));
 console.log(Object.entries(res).map(([k,v])=>k+': '+v.map(x=>x.pool.join(',')+' par'+x.par+' greedy'+x.greedy+' nOpt'+x.nOpt+' opt='+x.opt.map(s=>s.join('+')).join('/')).join(' || ')).join('\n'));

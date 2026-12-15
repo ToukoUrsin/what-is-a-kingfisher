@@ -42,11 +42,15 @@ for (let r = 0; r < PLAN.length; r++) {
   }
   await step(20); await shot('req' + (r + 1) + '-done');
   if (TAG.startsWith('small') && PLAN[r].nextLevel) {}
-  if (TAG.startsWith('small')) { await step(60); const pe = await p.evaluate(() => { const e = document.querySelector('#puzzle-end.show .card'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; }); if (pe) { log.push('PUZZLE END: ' + pe); await shot('level-end'); await p.click('#p-next'); await step(30); } }
+  if (TAG.startsWith('small')) { await step(60); const pe = await p.evaluate(() => { const e = document.querySelector('#puzzle-end.show .card'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; }); if (pe) { log.push('PUZZLE END: ' + pe); await shot('level-end'); await Promise.all([p.waitForNavigation({ waitUntil: 'load' }).catch(() => {}), p.click('#p-next')]); await p.waitForTimeout(2500); await step(30); } }
   await step(60);
   log.push('after r' + r + ' lost=' + (await p.evaluate(() => window.__game.lost)).join(','));
 }
-await step(40); await shot('ask'); await step(110); await shot('river'); await step(70); await shot('answer'); await step(160); await shot('end');
+if (!TAG.startsWith('small')) {
+await step(60); await shot('ask');
+const kfAlive = await p.evaluate(() => window.__game.state.alive.has('KINGFISHER'));
+if (kfAlive) await p.evaluate(() => window.__game.showKingfisher());
+await step(220); await shot('answer'); await step(160); await shot('end'); }
 log.push('end text: ' + (await p.evaluate(() => document.querySelector('#end .card').innerText.slice(0, 300))).replace(/\n/g, ' / '));
 writeFileSync(OUT + '/' + TAG + '-log.txt', log.join('\n')); console.log(log.join('\n'));
 await b.close(); srv.close();

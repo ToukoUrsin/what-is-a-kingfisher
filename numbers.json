@@ -5,27 +5,28 @@
  "macfarlane_list_words": 24,
  "requests": 6,
  "best_path_found_lost": 11,
- "greedy_lost": 16,
+ "greedy_lost": 15,
  "myopic_lost": 13,
- "random_median_lost": 23,
- "random_kingfisher_kept_pct": 6,
+ "random_median_lost": 22,
+ "random_kingfisher_kept_pct": 22,
  "children_age": 7,
  "source": "tools/solver-output.txt (P6), src/data.js",
  "hard_requests": 7,
  "hard_best_path_found_lost": 12,
  "small_valleys_par": [
   3,
-  4,
+  3,
   5,
-  4,
-  6
+  5,
+  5
  ],
  "small_valleys_greedy": [
   5,
-  5,
+  4,
   7,
-  7,
+  6,
   8
  ],
- "dictionary_words": 10000
+ "dictionary_words": 10000,
+ "hard_greedy_lost": 16
 }

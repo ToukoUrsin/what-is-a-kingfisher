@@ -174,7 +174,7 @@ function starveAll(dead) { let ch = true; while (ch) { ch = false; for (const w 
 let reqStartLost = 0, reqFewest = 0;
 function showRequest() {
   const r = REQUESTS[reqIndex];
-  reqStartLost = state.lost.length; reqFewest = HARD ? Infinity : fewestNow(r.word);
+  reqStartLost = state.lost.length; reqStartMove = moves.length; reqFewest = fewestNow(r.word);
   slots = r.word.split('').map(ch => ({ ch, filled: null }));
   const el = $('#req');
   $('#req-count').textContent = 'Request ' + (reqIndex + 1) + ' of ' + REQUESTS.length;
@@ -184,7 +184,11 @@ function showRequest() {
   $('#toast').classList.remove('show');
   const lvh = PUZZLE >= 0 && reqIndex === 0 ? LEVELS[PUZZLE].hint + ' ' : '';
   $('#req-count').textContent = PUZZLE >= 0 ? 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '') : $('#req-count').textContent;
-  $('#req-note').textContent = lvh + (r.note ? r.note + ' ' : '') + (HARD ? '' : reqFewest === 0 ? 'The letters are lying loose. This one is free.' : reqFewest === Infinity ? '' : 'Fewest it can cost now: ' + reqFewest + (reqFewest === 1 ? ' word.' : ' words.'));
+  const parLine = PUZZLE >= 0 && reqIndex === 0 ? 'The fewest any order can lose in this valley: ' + LEVELS[PUZZLE].par + '. ' : '';
+  $('#req-note').textContent = lvh + parLine + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
+  const next = REQUESTS.slice(reqIndex + 1).map(x => x.word);
+  $('#req-next').textContent = next.length ? 'Then: ' + next.join(', ') : 'Last one.';
+  $('#undo').style.display = reqIndex > 0 || moves.length > reqStartMove ? '' : 'none';
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
 }
@@ -215,17 +219,21 @@ function tipFor(t) {
 }
 function whyLine(w) { const n = NEEDS[w]; if (!n) return ''; return '<div class="muted">' + (NEEDS_WHY[w] || '') + '</div>'; }
 
+const moves = []; let reqStartMove = 0; let replaying = false;
 function takeTile(t) {
-  if (busy || !state || state.ending) return;
+  if (!replaying && (busy || !state || state.ending)) return;
   if (t.state === 'used') return;
   const si = needIndex(t.letter);
   if (si < 0) { t.shake = 1; A.nope(); toast('The town needs no ' + t.letter + ' right now.'); return; }
   const wasAlive = t.state === 'alive';
   const res = take(state, t.word, t.letter, reqIndex);
   if (!res.ok) return;
-  A.pluck();
+  moves.push(t.idx);
+  if (!replaying) A.pluck();
   // the tile flies to the slot
-  t.state = 'used'; flyToSlot(t, slots[si]);
+  t.state = 'used';
+  if (replaying) { t.mesh.visible = false; slots[si].el.textContent = t.letter; slots[si].el.classList.add('full'); slots[si].el.style.setProperty('--c', wordObjs[t.word].def.col); }
+  else flyToSlot(t, slots[si]);
   slots[si].filled = t;
   if (wasAlive) {
     for (const w of res.died) {
@@ -233,13 +241,18 @@ function takeTile(t) {
       for (const x of wo.tiles) if (x.state === 'alive') { x.state = 'spare'; }
       lostLog.push({ word: w, request: reqIndex, by: t.word, letter: t.letter, starved: w !== t.word });
     }
-    A.loss(res.died.length); refreshShadows(3);
+    if (!replaying) A.loss(res.died.length); refreshShadows(3);
     const starved = res.died.filter(w => w !== t.word);
-    toast(res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.'));
+    if (!replaying) toast(res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.'));
     updateLost();
   }
-  if (slots.every(s => s.filled)) later(900, requestDone);
+  $('#undo').style.display = '';
+  if (slots.every(s => s.filled)) { if (replaying) { if (PUZZLE < 0) growTown(reqIndex); reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); } else later(900, requestDone); }
 }
+// Undo this request: reload and replay every move made before it (the game has no randomness)
+function keepQ() { return ['debug', 'still', 'lowq'].filter(k => Q.has(k)).map(k => '&' + k + '=1').join(''); }
+function modeParams() { return PUZZLE >= 0 ? 'small=' + (PUZZLE + 1) : HARD ? 'mode=hard' : 'mode=valley'; }
+function undoRequest() { if (busy || state.ending) return; location.href = location.pathname + '?' + modeParams() + '&moves=' + moves.slice(0, reqStartMove).join('.') + keepQ(); }
 const flying = [];
 function flyToSlot(t, slot) {
   const start = new THREE.Vector3(); t.mesh.getWorldPosition(start);
@@ -266,37 +279,46 @@ function puzzleEnd() {
   $('#p-next').textContent = PUZZLE + 1 < LEVELS.length ? 'Next small valley' : 'Now the whole valley';
   $('#puzzle-end').classList.add('show');
 }
-$('#p-retry').addEventListener('click', () => { $('#puzzle-end').classList.remove('show'); startGame(); });
-$('#p-next').addEventListener('click', () => { $('#puzzle-end').classList.remove('show'); if (PUZZLE + 1 < LEVELS.length) { PUZZLE++; startGame(); } else { PUZZLE = -1; REQUESTS = REQ6; PAR = PAR6; CAM.wantTarget.copy(HOME); resize(); startGame(); } });
-function startPuzzles() { PUZZLE = 0; $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#hud').classList.add('show'); A.audioOn(); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
-$('#puzzles').addEventListener('click', startPuzzles);
-$('#end-puzzles').addEventListener('click', () => { location.href = location.pathname + '?small=1'; });
-if (Q.has('small')) setTimeout(startPuzzles, 50);
+$('#p-retry').addEventListener('click', () => { location.href = location.pathname + '?small=' + (PUZZLE + 1) + keepQ(); });
+$('#p-next').addEventListener('click', () => { location.href = location.pathname + (PUZZLE + 1 < LEVELS.length ? '?small=' + (PUZZLE + 2) : '?mode=valley') + keepQ(); });
+function startPuzzles(lvl = 0) { PUZZLE = typeof lvl === 'number' ? lvl : 0; $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#hud').classList.add('show'); A.audioOn(); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
+$('#puzzles').addEventListener('click', () => startPuzzles(0));
+$('#end-puzzles').addEventListener('click', () => { location.href = location.pathname + '?small=1' + keepQ(); });
+function bootFromUrl() {
+  const mv = (Q.get('moves') || '').split('.').filter(Boolean).map(Number);
+  if (Q.has('small')) { startPuzzles(Math.max(0, (+Q.get('small') || 1) - 1)); }
+  else if (Q.get('mode') === 'hard') $('#hard').click();
+  else if (Q.get('mode') === 'valley') $('#begin').click();
+  else return;
+  if (mv.length) { replaying = true; for (const i of mv) { const t = tiles[i]; if (t && t.state !== 'used' && needIndex(t.letter) >= 0) takeTile(t); } replaying = false; updateLost(); }
+}
+setTimeout(bootFromUrl, 50);
 
 // ---------- ending ----------
 function beginEnding() {
-  state.ending = true; clearTimeout(toastT); $('#toast').classList.remove('show'); $('#req').classList.remove('show'); $('#hud').classList.add('fade'); setHover(null);
+  state.ending = true; clearTimeout(toastT); $('#toast').classList.remove('show'); $('#req').classList.remove('show'); $('#undo').style.display = 'none'; $('#hud').classList.add('fade'); setHover(null);
   const kf = wordObjs.KINGFISHER; const alive = state.alive.has('KINGFISHER');
-  const school = new THREE.Vector3(TOWN.x + 3.4, heightAt(TOWN.x + 3.4, TOWN.z - 0.2), TOWN.z - 0.2);
   $('#req').style.display = 'none';
   CAM.wantTarget.set(-2, 0, -1); CAM.wantDist = endDist = 40; CAM.wantPitch = 0.62; CAM.wantYaw = 0.35;
-  later(1600, () => { $('#ask-q').textContent = 'What is a kingfisher?'; $('#ask-sub').textContent = 'A child at the school wants to know.'; $('#ask').classList.add('show'); });
-  later(6000, () => {
-    $('#ask').classList.remove('show');
-    const kx = kf.def.x, kz = kf.def.z;
-    CAM.wantTarget.set(kx + 0.5, heightAt(kx, kz) + 1.55, kz); CAM.wantDist = endDist = 4.2; CAM.wantPitch = 0.18; CAM.wantYaw = 0.35;
-    for (const w of Object.values(wordObjs)) w.row.visible = false;
-    if (alive) { A.ending(true); later(1800, () => { kf.creature.dive = 1; A.birdCall('kingfisher', 0, 0.14); }); }
-    else A.ending(false);
-  });
-  later(9500, () => {
+  for (const w of Object.values(wordObjs)) w.row.visible = false;
+  later(1600, () => { $('#ask-q').textContent = 'What is a kingfisher?'; $('#ask-sub').textContent = 'A child at the school wants to know. Show them one: click it in the valley.'; $('#ask').classList.add('show'); seeking = true; seekStart = T; });
+  ending = { kf, alive };
+}
+let seeking = false, seekStart = 0, ending = null, answered = false;
+function answer(found) {
+  if (answered || !ending) return; answered = true; seeking = false; $('#ask').classList.remove('show');
+  const { kf, alive } = ending; const kx = kf.def.x, kz = kf.def.z;
+  CAM.wantTarget.set(kx + 0.5, heightAt(kx, kz) + 1.55, kz); CAM.wantDist = endDist = 4.2; CAM.wantPitch = 0.18; CAM.wantYaw = 0.35;
+  if (alive) { A.ending(true); later(1800, () => { kf.creature.dive = 1; A.birdCall('kingfisher', 0, 0.14); }); } else A.ending(false);
+  later(3200, () => {
     const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
     $('#ask-q').textContent = alive ? 'That is a kingfisher.' : 'There was one here.';
     $('#ask-sub').textContent = alive ? 'It is still here.' : (kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + REQUESTS[kfLoss.request].word + '.' : 'You took its ' + kfLoss.letter + ' for the ' + REQUESTS[kfLoss.request].word + '.');
     $('#ask').classList.add('show');
   });
-  later(15500, () => { $('#ask').classList.remove('show'); $('#ask').style.display = 'none'; showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.1; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
+  later(9200, () => { $('#ask').classList.remove('show'); $('#ask').style.display = 'none'; showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.1; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
 }
+
 // timers that also advance in the test harness's stepped clock
 const timers = [];
 function later(ms, fn) { timers.push({ at: T + ms / 1000, fn }); }
@@ -351,6 +373,15 @@ canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.client
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!d || d.moved) return;
+  if (state && state.ending && seeking) {
+    mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObjects(Object.values(wordObjs).map(w => w.creature.group), true)[0];
+    if (hit) { let o = hit.object; while (o && !Object.values(wordObjs).some(w => w.creature.group === o)) o = o.parent; const w = Object.values(wordObjs).find(w => w.creature.group === o);
+      if (w && w.def.w === 'KINGFISHER' && ending.alive) answer(true);
+      else if (w && w.def.w === 'KINGFISHER') answer(false);
+      else if (w) { $('#ask-sub').textContent = 'That is ' + (w.creature.dead ? 'where ' : 'a ') + w.def.w.toLowerCase() + (w.creature.dead ? ' was.' : '. Not a kingfisher.'); } }
+    return;
+  }
   if (!state || state.ending) return;
   const t = pick(e.clientX, e.clientY);
   if (e.pointerType === 'touch') {
@@ -401,6 +432,7 @@ function frame(now) {
   syncTiles();
   if (hover && state && !state.ending && tipKey !== reqIndex + ':' + state.lost.length + ':' + slots.filter(s => s.filled).length) setHover(hover.state === 'used' ? null : hover, lastXY[0], lastXY[1]);
   if (shadowFrames > 0) { shadowFrames--; if (shadowFrames % 3 === 0) renderer.shadowMap.needsUpdate = true; }
+  if (seeking && !answered && T - seekStart > (ending && ending.alive ? 25 : 9)) { if (!ending.alive) { $('#ask-sub').textContent = 'You look along the river. There isn\'t one.'; } answer(false); }
   for (let i = timers.length - 1; i >= 0; i--) if (T >= timers[i].at) { const f = timers[i].fn; timers.splice(i, 1); f(); }
   if (!(Q.has('still') && T > 0.2)) requestAnimationFrame(frame); else stillFrame = frame;
 }
@@ -410,6 +442,7 @@ resize(); requestAnimationFrame(frame);
 $('#hard').addEventListener('click', () => { HARD = true; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)]; PAR = PAR_HARD; $('#begin').click(); });
 $('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.reload(); });
+$('#undo').addEventListener('click', undoRequest);
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
 $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a>: ' + WORDS.filter(d => d.src === s.id).map(d => d.w.toLowerCase()).join(', ') + '</li>').join('');
 document.documentElement.classList.add('ready');
@@ -457,5 +490,5 @@ if (DEBUG) {
     },
     kill(word) { const t = wordObjs[word].tiles[0]; const r = take(state, word, t.letter, 0); for (const w of r.died) wordObjs[w].creature.kill(); },
     get lost() { return state.lost.map(l => l.word); }, get ending() { return !!(state && state.ending); },
-    get state() { return state; }, tiles, wordObjs, takeLetter(word, idx) { const t = wordObjs[word].tiles[idx]; takeTile(t); }, start: () => { $('#begin').click(); }, CAM, get req() { return reqIndex; }, get slots() { return slots; }, ending: () => beginEnding() };
+    get state() { return state; }, tiles, wordObjs, takeLetter(word, idx) { const t = wordObjs[word].tiles[idx]; takeTile(t); }, start: () => { $('#begin').click(); }, CAM, get req() { return reqIndex; }, get slots() { return slots; }, ending: () => beginEnding(), showKingfisher: () => answer(true) };
 }

@@ -58,9 +58,9 @@ export const NEEDS_WHY = {
   CATKIN: 'Catkins are the flowers of hazel and willow.',
   NECTAR: 'Nectar comes from the flowers.',
   HERON: 'Herons eat small fish and newts.',
-  KINGFISHER: 'Kingfishers eat small fish like minnows.',
-  OTTER: 'Otters eat fish.',
-  ADDER: 'In this valley, the adder lives on the heather heath.',
+  KINGFISHER: 'Kingfishers eat small fish, and tadpoles and newts.',
+  OTTER: 'Otters eat fish and amphibians.',
+  ADDER: 'Adders live on heath and rough grassland.',
   LARK: 'Skylarks nest on the ground in open grassland.',
   MISTLETOE: 'Mistletoe grows on trees.',
   WREN: 'Wrens hide and nest in ivy, bramble and fern.',
@@ -96,7 +96,7 @@ export const LEVELS = [
    "BLUEBELL",
    "MINNOW",
    "OTTER",
-   "HERON"
+   "KINGFISHER"
   ],
   "par": 3,
   "greedy": 5,
@@ -111,12 +111,12 @@ export const LEVELS = [
    "HAZEL",
    "CATKIN",
    "WILLOW",
-   "LARK",
    "MISTLETOE",
-   "COWSLIP"
+   "CLOVER",
+   "MAGPIE"
   ],
-  "par": 4,
-  "greedy": 5,
+  "par": 3,
+  "greedy": 4,
   "hint": "Catkins are hazel and willow flowers. Mistletoe needs a tree."
  },
  {
@@ -127,11 +127,11 @@ export const LEVELS = [
   ],
   "pool": [
    "MAGPIE",
-   "ACORN",
-   "NECTAR",
-   "BUTTERCUP",
-   "OTTER",
    "COWSLIP",
+   "CONKER",
+   "MINNOW",
+   "MISTLETOE",
+   "BUTTERCUP",
    "BEECH"
   ],
   "par": 5,
@@ -139,24 +139,24 @@ export const LEVELS = [
   "hint": "A dead word leaves its letters in the grass. Plan for the next order."
  },
  {
-  "name": "The river",
+  "name": "The meadow",
   "reqs": [
-   "VOICEMAIL",
+   "BROADBAND",
    "BLOG"
   ],
   "pool": [
-   "MINNOW",
-   "KINGFISHER",
-   "OTTER",
-   "HERON",
-   "CLOVER",
-   "BLACKBERRY",
+   "NECTAR",
+   "BLUEBELL",
    "DANDELION",
+   "BLACKBERRY",
+   "COWSLIP",
+   "WILLOW",
+   "ASH",
    "MAGPIE"
   ],
-  "par": 4,
-  "greedy": 7,
-  "hint": "You can keep the kingfisher."
+  "par": 5,
+  "greedy": 6,
+  "hint": "Nectar comes from every flower. Which ones can you spare?"
  },
  {
   "name": "The heath",
@@ -167,15 +167,15 @@ export const LEVELS = [
   "pool": [
    "HEATHER",
    "ADDER",
-   "MISTLETOE",
    "PASTURE",
-   "MINNOW",
-   "OTTER",
    "MAGPIE",
-   "CONKER",
-   "BUTTERCUP"
+   "CYGNET",
+   "LARK",
+   "MISTLETOE",
+   "ACORN",
+   "ASH"
   ],
-  "par": 6,
+  "par": 5,
   "greedy": 8,
   "hint": ""
  }

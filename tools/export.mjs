@@ -12,7 +12,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const p = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage();
 p.on('pageerror', e => console.log('PAGEERROR ' + e.message));
 await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1&lowq=1');
-await p.waitForTimeout(1500); await p.click('#begin'); await p.evaluate(() => window.__step(10, 50));
+await p.waitForTimeout(1500); await p.click('#puzzles'); await p.evaluate(() => window.__step(10, 50));
 async function dump(name) { const r = await p.evaluate(() => window.__game.exportGLB()); writeFileSync(OUT + '/' + name + '.glb', Buffer.from(r.b64, 'base64')); writeFileSync(OUT + '/' + name + '.json', JSON.stringify(r.meta, null, 1)); console.log('wrote', name, (r.b64.length * 0.75 / 1e6).toFixed(1), 'MB'); }
 await dump('alive');
 // the bluebell beat: take B and L from BLUEBELL for the BLOG

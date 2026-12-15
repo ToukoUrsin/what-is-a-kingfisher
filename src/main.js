@@ -160,6 +160,7 @@ function startGame() {
       const ok = pts.every(p => { const v = p.clone().project(camera); const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2; return sx > side && sx < 1 - side && sy > top && sy < bottom; });
       if (ok) break; }
   }
+  refreshShadows(1); renderer.shadowMap.needsUpdate = true;
   showRequest();
 }
 // the fewest words that can pay this request from where the valley is now (searches sets of up to 5 words)
@@ -435,7 +436,8 @@ function frame(now) {
     if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 3);
     t.mesh.position.set(t.base.x + Math.sin(T * 50) * 0.05 * t.shake, t.base.y + t.lift * 0.12, t.base.z + t.lift * 0.1);
     const spare = t.state === 'spare';
-    const col = spare ? (needIndex(t.letter) >= 0 ? '#d8d2c4' : '#a8a296') : (t.tint ? '#ffb3a8' : '#ffffff');
+    const needed = state && !state.ending && needIndex(t.letter) >= 0;
+    const col = spare ? (needed ? '#f3e3a6' : '#a8a296') : (t.tint ? '#ffb3a8' : needed ? '#fff3cf' : '#eae6dc');
     t.col.set(col);
     t.mesh.rotation.z = spare ? (t.i % 2 ? 0.08 : -0.06) : 0;
   }

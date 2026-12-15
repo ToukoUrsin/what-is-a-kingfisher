@@ -8,8 +8,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
 await new Promise(res => srv.listen(0, '127.0.0.1', res));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
-await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1'); await p.waitForTimeout(1500);
-await p.click('#begin'); await p.evaluate(() => window.__step(20, 50));
+await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1&mode=valley'); await p.waitForTimeout(2500); await p.evaluate(() => window.__step(20, 50));
 const plan = [["BLUEBELL","COWSLIP","KINGFISHER"],["MISTLETOE","DANDELION"],["ACORN","BLACKBERRY"],["SYCAMORE","CLOVER"],["HEATHER","PASTURE","ADDER","LARK","MINNOW"],["BUTTERCUP"]];
 for (const give of plan) {
   for (let g = 0; g < 30; g++) {
@@ -22,7 +21,7 @@ for (const give of plan) {
 }
 for (let k = 0; k < 100 && !(await p.evaluate(() => document.querySelector('#ask').classList.contains('show'))); k++) await p.evaluate(() => window.__step(5, 50));
 for (let k = 0; k < 400 && !(await p.evaluate(() => /There was one/.test(document.querySelector('#ask').innerText))); k++) await p.evaluate(() => window.__step(2, 50));
-await p.evaluate(() => window.__step(8, 50));
-let f = 0; for (let i = 0; i < 100; i++) { await p.evaluate(() => window.__step(1, 1000 / 24)); await p.screenshot({ path: OUT + '/f' + String(++f).padStart(4, '0') + '.png', timeout: 120000 }); }
+await p.evaluate(() => window.__step(2, 50));
+let f = 0; for (let i = 0; i < 210; i++) { await p.evaluate(() => window.__step(1, 1000 / 24)); await p.screenshot({ path: OUT + '/f' + String(++f).padStart(4, '0') + '.png', timeout: 120000 }); }
 console.log('frames', f, await p.evaluate(() => document.querySelector('#ask').innerText.replace(/\s+/g, ' ')));
 await b.close(); srv.close();

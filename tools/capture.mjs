@@ -11,8 +11,8 @@ await new Promise(res => srv.listen(0, '127.0.0.1', res));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
 p.on('pageerror', e => console.log('PAGEERROR ' + e.message));
-await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1');
-await p.waitForTimeout(1500); await p.click('#begin'); await p.evaluate(() => window.__step(20, 50));
+await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1&mode=valley');
+await p.waitForTimeout(2500); await p.evaluate(() => window.__step(20, 50));
 // requests 1-3 the careful way (not filmed)
 // request 1 (BLOG) the careful way, then the T of NEWT for CHATROOM (not filmed)
 const pre = [['MAGPIE', 2], ['BLUEBELL', 0], ['BLUEBELL', 1], ['CONKER', 1]];

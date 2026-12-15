@@ -1,0 +1,21 @@
+# What Is a Kingfisher?
+
+A browser game for Jam for the Planet IV (theme: "Everything has a cost!"). The valley is made of the nature words the Oxford Junior Dictionary dropped in 2007; the town on the hill can only spell the words it added (blog, broadband, chatroom...) by taking letters out of living words, which die when broken.
+
+- Play: https://toukoursin.itch.io/what-is-a-kingfisher (itch.io, from the jam) · mirror: https://hk-jam-for-the-planet-4.fly.dev
+- Video: (link added at submission)
+
+## The measured number
+The fewest words anyone can lose for all six requests is **11 of 31**, and that best path keeps the kingfisher alive. A player who always takes from the living word with the most of the missing letters loses 16 (and the kingfisher on the first request); taking the cheapest word each time without looking ahead loses 13; random players lose a median of 23 and keep the kingfisher 6% of the time. Reproduce: `node tools/solver.mjs tools/config.json` (beam search over every minimal set of words that pays each request).
+
+## How it works
+- Plain ES modules and three.js (vendored in `vendor/`), no build step. `src/rules.js` holds the whole rule set and is shared by the game and the solver.
+- `src/data.js`: every word, its habitat, its colour and its source; the six requests.
+- `src/world.js`: the valley (height field, river, pond, town, light). `src/creatures.js`: a small model for every word, merged into one draw call each. `src/main.js`: tiles (one instanced mesh with a letter atlas), input, requests, the ending. `src/audio.js`: all sound made in code with WebAudio.
+
+## What is real, what is simplified
+- Real: the dropped and added word lists (sources in `src/data.js` and in the game's end screen).
+- Simplified: the dependency web (a word dies when everything it needs is dead), the valley layout, the models.
+- Limits: desktop browsers first; phones work with tap-to-preview and drag-to-pan.
+
+Built by Touko Ursin with AI agents (Claude).

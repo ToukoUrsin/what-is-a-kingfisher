@@ -41,7 +41,9 @@ button:hover { background: #4a3e30; }
 #tip .muted { color: #c9bfae; font-size: 13px; margin-top: 3px; }
 #toast { position: fixed; bottom: 54px; left: 50%; transform: translateX(-50%) translateY(10px); background: rgba(247,241,227,0.95); padding: 9px 18px; border-radius: 5px; font-size: 17px; opacity: 0; transition: all 0.35s; pointer-events: none; box-shadow: 0 4px 16px rgba(40,30,10,0.15); }
 #toast.show { opacity: 1; transform: translateX(-50%); }
-#ask { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12vh; opacity: 0; transition: opacity 1s; display: flex; }
+#ask { flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10vh; opacity: 0; transition: opacity 1s; display: flex; }
+#ask > div { background: rgba(30,26,20,0.55); padding: 6px 22px; border-radius: 6px; }
+#ask .sub:empty { display: none; }
 #ask.show { opacity: 1; }
 #ask .q { font-size: 46px; text-align: center; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.55), 0 2px 22px rgba(0,0,0,0.5); }
 #ask .sub { font-size: 18px; color: #fff; margin-top: 8px; text-shadow: 0 1px 10px rgba(0,0,0,0.5); }

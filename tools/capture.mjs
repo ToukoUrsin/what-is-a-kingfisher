@@ -14,16 +14,13 @@ p.on('pageerror', e => console.log('PAGEERROR ' + e.message));
 await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1');
 await p.waitForTimeout(1500); await p.click('#begin'); await p.evaluate(() => window.__step(20, 50));
 // requests 1-3 the careful way (not filmed)
-const plan = [['DANDELION','BEECH','MAGPIE']];
-for (const give of plan) {
-  for (let g = 0; g < 30; g++) {
-    const need = await p.evaluate(() => window.__game.needed()); if (!need.length) break;
-    const info = await p.evaluate(() => window.__game.tilesInfo()); const lost = await p.evaluate(() => window.__game.lost);
-    let t = info.find(x => x.state === 'spare' && x.letter === need[0]) || info.find(x => x.state === 'alive' && x.letter === need[0] && give.includes(x.word) && !lost.includes(x.word));
-    await p.evaluate(([w, i]) => window.__game.takeLetter(w, i), [t.word, t.i]); await p.evaluate(() => window.__step(2, 50));
-  }
-  await p.evaluate(() => window.__step(80, 50));
-}
+// request 1 (BLOG) the careful way, then the T of NEWT for CHATROOM (not filmed)
+const pre = [['MAGPIE', 2], ['BLUEBELL', 0], ['BLUEBELL', 1], ['CONKER', 1]];
+for (const [w, i] of pre) { await p.evaluate(([w, i]) => window.__game.takeLetter(w, i), [w, i]); await p.evaluate(() => window.__step(2, 50)); }
+for (let k = 0; k < 40 && (await p.evaluate(() => window.__game.req)) < 1; k++) await p.evaluate(() => window.__step(20, 50));
+console.log('req now', await p.evaluate(() => window.__game.req));
+await p.evaluate(() => window.__game.takeLetter('NEWT', 3)); await p.evaluate(() => window.__step(60, 50));
+console.log('lost', await p.evaluate(() => window.__game.lost.join(',')));
 // a drawn cursor
 await p.evaluate(() => { const c = document.createElement('div'); c.id = 'fakecur'; c.style.cssText = 'position:fixed;left:0;top:0;width:22px;height:22px;z-index:99;pointer-events:none;transform:translate(-2px,-2px)'; c.innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 2 L2 18 L6.5 13.5 L9.5 20 L12 19 L9 12.5 L15 12.5 Z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>'; document.body.appendChild(c); addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }); });
 let f = 0; const dt = 1000 / 24;

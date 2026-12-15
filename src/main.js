@@ -265,8 +265,9 @@ function pick(cx, cy) {
   mouse.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
   const hits = ray.intersectObject(inst, false); for (const h of hits) { const t = tiles[h.instanceId]; if (t && t.state !== 'used') return t; } return null;
 }
+let lastXY = [0, 0], tipKey = '';
 function setHover(t, cx, cy) {
-  hover = t; preview(t);
+  hover = t; preview(t); lastXY = [cx, cy]; tipKey = reqIndex + ':' + (state ? state.lost.length : 0) + ':' + slots.filter(s => s.filled).length;
   const tip = $('#tip');
   if (!t || !state || state.ending) { tip.classList.remove('show'); canvas.style.cursor = 'default'; return; }
   tip.innerHTML = tipFor(t); tip.classList.add('show');
@@ -336,6 +337,7 @@ function frame(now) {
   const r0 = performance.now(); if (!window.__noRender) renderer.render(scene, camera); if (DEBUG && (window.__nf = (window.__nf || 0) + 1) < 6) console.warn('frame ' + window.__nf + ' render ms ' + (performance.now() - r0).toFixed(0) + ' calls ' + renderer.info.render.calls);
   if (DEBUG) window.__info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, ms: dt * 1000 };
   syncTiles();
+  if (hover && state && !state.ending && tipKey !== reqIndex + ':' + state.lost.length + ':' + slots.filter(s => s.filled).length) setHover(hover.state === 'used' ? null : hover, lastXY[0], lastXY[1]);
   if (shadowFrames > 0) { shadowFrames--; if (shadowFrames % 3 === 0) renderer.shadowMap.needsUpdate = true; }
   for (let i = timers.length - 1; i >= 0; i--) if (T >= timers[i].at) { const f = timers[i].fn; timers.splice(i, 1); f(); }
   if (!(Q.has('still') && T > 0.2)) requestAnimationFrame(frame); else stillFrame = frame;
@@ -353,6 +355,7 @@ if (DEBUG) {
   window.__perf = (n = 30) => { const gl = renderer.getContext(); gl.finish(); const ts = []; const t0 = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(scene, camera); gl.finish(); ts.push(Math.round(performance.now() - a)); } return { ts: ts.join(','), err: gl.getError(), progs: renderer.info.programs.length, msPerFrame: (performance.now() - t0) / n, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, w: renderer.domElement.width, h: renderer.domElement.height }; };
   window.__game = {
     screenOf(word, i) { const t = wordObjs[word].tiles[i]; const v = new THREE.Vector3(); t.mesh.getWorldPosition(v); v.project(camera); return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight }; },
+    pickAt(x, y) { const t = pick(x, y); return t ? t.word + ':' + t.i : null; },
     tilesInfo() { return tiles.map(t => ({ word: t.word, i: t.i, letter: t.letter, state: t.state })); },
     needed() { return slots.filter(s => !s.filled).map(s => s.ch); },
     look(word, dist = 4, pitch = 0.35, yaw = 0) { const g = wordObjs[word].creature.group; for (const w of Object.values(wordObjs)) w.row.visible = false; const bx = new THREE.Box3().setFromObject(g); const c = bx.getCenter(new THREE.Vector3()); CAM.wantTarget.copy(c); CAM.target.copy(CAM.wantTarget); CAM.wantDist = CAM.dist = dist; CAM.wantPitch = CAM.pitch = pitch; CAM.wantYaw = CAM.yaw = yaw; },

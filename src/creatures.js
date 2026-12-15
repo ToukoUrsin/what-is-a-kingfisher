@@ -123,8 +123,8 @@ function birdModel(s) {
 function animal(kind, R) {
   const g = new THREE.Group(); let upd;
   if (kind === 'bird-kingfisher') {
-    const perch = mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.6, 5), M('#5a4430')); perch.rotation.z = Math.PI / 2.4; perch.position.set(0, 0.5, 0); perch.userData.stay = true; g.add(perch);
-    const b = kingfisherModel(); b.position.set(0.2, 0.95, 0); g.add(b);
+    const perch = mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.6, 5), M('#5a4430')); perch.rotation.z = Math.PI / 2.4; perch.position.set(0, 0.5, 0); perch.userData.stay = true; perch.name = 'perch'; g.add(perch);
+    const b = kingfisherModel(); b.name = 'kfbird'; b.position.set(0.2, 0.95, 0); g.add(b);
     let diveT = -1;
     upd = (t, life, away, ctl) => { if (ctl && ctl.dive) { diveT = t; ctl.dive = 0; } let dive = Math.max(0, Math.sin(t * 0.7) - 0.92) * 12; if (diveT >= 0 && t - diveT < 2.4) { const u = (t - diveT) / 2.4; dive = Math.sin(u * Math.PI) * 1.6; b.position.z = Math.sin(u * Math.PI) * 0.4; } b.position.y = 0.95 - dive * 0.5 + away * 3; b.position.x = 0.2 + away * 6; b.rotation.z = -dive * 0.8; b.userData.wings.forEach((w, i) => w.rotation.x = (dive > 0 || away > 0 ? Math.sin(t * 40) * 0.8 : 0) * (i ? -1 : 1)); };
   } else if (kind === 'bird-wren') {

@@ -167,7 +167,7 @@ function scatter(root) {
 export function setupLight(scene, renderer) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const hemi = new THREE.HemisphereLight('#fff4e0', '#5a6a3a', 0.9); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffe8c2', 2.2); sun.position.set(-14, 22, 12); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 80; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;

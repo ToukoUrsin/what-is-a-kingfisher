@@ -12,12 +12,15 @@ const LOWQ = Q.has('lowq');
 const $ = s => document.querySelector(s);
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(LOWQ ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(LOWQ ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 300);
 const { sun } = setupLight(scene, renderer);
 const world = buildWorld(scene);
 if (LOWQ) { renderer.shadowMap.enabled = false; }
+// shadows are drawn once and again only while something is dying
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; let shadowFrames = 0;
+function refreshShadows(seconds = 3) { shadowFrames = Math.max(shadowFrames, Math.round(seconds * 30)); }
 
 // ---------- camera ----------
 const HOME = new THREE.Vector3(0.3, 0, -0.4);
@@ -54,18 +57,15 @@ const ATL = (() => {
   }
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return { tex, cells };
 })();
-const geoCache = {};
-function tileGeoFor(chr) {
-  if (geoCache[chr]) return geoCache[chr];
-  const g = new THREE.BoxGeometry(TILE_W, TILE_H, 0.1); const uv = g.attributes.uv;
-  const [bx, by, bw, bh] = ATL.cells._, [lx, ly, lw, lh] = ATL.cells[chr];
-  // BoxGeometry faces: +x, -x, +y, -y, +z (front), -z; 4 verts each
-  for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) {
-    const i = f * 4 + v; const u = uv.getX(i), w = uv.getY(i);
-    if (f === 4) uv.setXY(i, lx + u * lw, ly + w * lh); else uv.setXY(i, bx + 0.1 * bw + u * 0.8 * bw, by + 0.1 * bh + w * 0.8 * bh);
-  }
-  uv.needsUpdate = true; geoCache[chr] = g; return g;
-}
+// one instanced mesh for every tile; front face shows a cell of the atlas chosen per instance
+const tileGeo = new THREE.BoxGeometry(TILE_W, TILE_H, 0.1);
+{ const n = tileGeo.attributes.position.count; const fr = new Float32Array(n); for (let i = 0; i < n; i++) fr[i] = (i >= 16 && i < 20) ? 1 : 0; tileGeo.setAttribute('aFront', new THREE.BufferAttribute(fr, 1)); }
+const tileMat = new THREE.MeshStandardMaterial({ map: ATL.tex, roughness: 0.85 });
+const BL = ATL.cells._;
+tileMat.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFront;\nattribute vec4 aUvOff;')
+    .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = mix(vec2(' + (BL[0] + BL[2] / 2).toFixed(4) + ', ' + (BL[1] + BL[3] / 2).toFixed(4) + '), aUvOff.xy + uv * aUvOff.zw, aFront);');
+};
 const GREYC = new THREE.Color('#8a857a');
 const tiles = []; // {mesh, word, letter, i, state:'alive'|'spare'|'used', base: Vector3}
 const wordObjs = {}; // word -> {def, tiles, creature, row, band}
@@ -101,26 +101,35 @@ function buildWords() {
     // a thin wooden rail under the word
     const rail = new THREE.Mesh(new THREE.BoxGeometry(width + 0.2, 0.06, 0.16), new THREE.MeshStandardMaterial({ color: '#7a5a3a', roughness: 0.9 }));
     rail.position.y = -TILE_H / 2 - 0.12; rail.castShadow = true; row.add(rail);
-    for (const sx of [-width / 2 + 0.05, width / 2 - 0.05]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.06), rail.material); st.position.set(sx, -TILE_H / 2 - 0.45, 0); row.add(st); }
+    { const parts = [rail.geometry.clone().translate(0, rail.position.y, 0)]; for (const sx of [-width / 2 + 0.05, width / 2 - 0.05]) parts.push(new THREE.BoxGeometry(0.06, 0.7, 0.06).translate(sx, -TILE_H / 2 - 0.45, 0));
+      const P = []; const N = []; for (const g of parts) { const ng = g.toNonIndexed(); P.push(...ng.attributes.position.array); N.push(...ng.attributes.normal.array); }
+      const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); mg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); rail.geometry = mg; rail.position.y = 0; }
     const band = new THREE.Mesh(new THREE.BoxGeometry(width, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: def.col, roughness: 0.6 }));
     band.position.y = -TILE_H / 2 - 0.02; row.add(band);
     for (let i = 0; i < n; i++) {
       const ch = def.w[i];
-      const front = new THREE.MeshStandardMaterial({ map: ATL.tex, roughness: 0.85 });
-      const m = new THREE.Mesh(tileGeoFor(ch), front);
-      m.castShadow = true; m.position.set(-width / 2 + TILE_W / 2 + i * (TILE_W + GAP), 0, 0);
-      row.add(m);
-      const t = { mesh: m, front, word: def.w, letter: ch, i, state: 'alive', base: m.position.clone(), lift: 0, tint: 0, shake: 0 };
+      const m = new THREE.Object3D(); m.position.set(-width / 2 + TILE_W / 2 + i * (TILE_W + GAP), 0, 0); row.add(m);
+      const t = { mesh: m, word: def.w, letter: ch, i, state: 'alive', base: m.position.clone(), lift: 0, tint: 0, shake: 0, idx: tiles.length, col: new THREE.Color('#ffffff') };
       m.userData.tile = t; ts.push(t); tiles.push(t);
     }
     const cr = buildCreature(def.w, def.kind, wi * 13 + 5);
     const cy = Math.max(heightAt(def.x, def.z), /^(otter|fish|cygnet)$/.test(def.kind) ? WATER_Y : -9);
     cr.group.position.set(def.x, cy, def.z); cr.group.scale.setScalar(def.s || (/^(tree-|mistletoe)/.test(def.kind) ? 1.15 : 1.7)); scene.add(cr.group);
-    cr.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    cr.group.traverse(o => { if (o.isMesh) { o.castShadow = !cr.mobile; o.receiveShadow = true; } });
     wordObjs[def.w] = { def, tiles: ts, creature: cr, row, band };
   });
 }
 buildWords();
+const inst = new THREE.InstancedMesh(tileGeo, tileMat, tiles.length); inst.castShadow = true; inst.frustumCulled = false;
+{ const off = new Float32Array(tiles.length * 4); tiles.forEach((t, k) => { const c = ATL.cells[t.letter]; off.set(c, k * 4); inst.setColorAt(k, t.col); }); inst.geometry = tileGeo.clone(); inst.geometry.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(off, 4)); }
+scene.add(inst);
+inst.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 80); inst.boundingBox = new THREE.Box3(new THREE.Vector3(-60, -20, -60), new THREE.Vector3(60, 40, 60));
+const _m = new THREE.Matrix4(), _zero = new THREE.Matrix4().makeScale(0, 0, 0);
+function syncTiles() {
+  tileGroup.updateMatrixWorld(true);
+  for (const t of tiles) { inst.setMatrixAt(t.idx, (t.state === 'used' && !t.flying) || !t.mesh.visible || !t.mesh.parent.visible ? _zero : t.mesh.matrixWorld); inst.setColorAt(t.idx, t.col); }
+  inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
+}
 function faceRows() { for (const w of Object.values(wordObjs)) { w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; } }
 
 // ---------- game state ----------
@@ -128,7 +137,7 @@ let state = null; let reqIndex = 0; let slots = []; let busy = false;
 const lostLog = [];
 function startGame() {
   state = newState(WORDS.map(d => d.w)); reqIndex = 0; lostLog.length = 0;
-  for (const t of tiles) { t.state = 'alive'; t.mesh.visible = true; t.front.color.set('#ffffff'); t.mesh.position.copy(t.base); }
+  for (const t of tiles) { t.state = 'alive'; t.mesh.visible = true; t.col.set('#ffffff'); t.mesh.position.copy(t.base); }
   for (const w of Object.values(wordObjs)) { w.creature.dead = false; }
   showRequest();
 }
@@ -189,7 +198,7 @@ function takeTile(t) {
       for (const x of wo.tiles) if (x.state === 'alive') { x.state = 'spare'; }
       lostLog.push({ word: w, request: reqIndex, by: t.word, letter: t.letter, starved: w !== t.word });
     }
-    A.loss(res.died.length);
+    A.loss(res.died.length); refreshShadows(3);
     const starved = res.died.filter(w => w !== t.word);
     toast(res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.'));
     updateLost();
@@ -200,7 +209,7 @@ const flying = [];
 function flyToSlot(t, slot) {
   const start = new THREE.Vector3(); t.mesh.getWorldPosition(start);
   const r = slot.el.getBoundingClientRect();
-  flying.push({ t, slot, start, t0: performance.now(), sx: r.left + r.width / 2, sy: r.top + r.height / 2 });
+  t.flying = true; flying.push({ t, slot, start, t0: performance.now(), sx: r.left + r.width / 2, sy: r.top + r.height / 2 });
 }
 function requestDone() {
   const r = REQUESTS[reqIndex];
@@ -252,10 +261,9 @@ function toast(msg, ms = 2200) { const el = $('#toast'); el.textContent = msg; e
 
 // ---------- input ----------
 const ray = new THREE.Raycaster(); const mouse = new THREE.Vector2(); let hover = null; let touchSel = null;
-const tileMeshes = () => tiles.filter(t => t.state !== 'used' && t.mesh.visible).map(t => t.mesh);
 function pick(cx, cy) {
   mouse.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
-  const hit = ray.intersectObjects(tileMeshes(), false)[0]; return hit ? hit.object.userData.tile : null;
+  const hits = ray.intersectObject(inst, false); for (const h of hits) { const t = tiles[h.instanceId]; if (t && t.state !== 'used') return t; } return null;
 }
 function setHover(t, cx, cy) {
   hover = t; preview(t);
@@ -309,10 +317,10 @@ function frame(now) {
     t.mesh.position.set(t.base.x + Math.sin(T * 50) * 0.05 * t.shake, t.base.y + t.lift * 0.12, t.base.z + t.lift * 0.1);
     const spare = t.state === 'spare';
     const col = spare ? (needIndex(t.letter) >= 0 ? '#d8d2c4' : '#a8a296') : (t.tint ? '#ffb3a8' : '#ffffff');
-    t.front.color.set(col);
+    t.col.set(col);
     t.mesh.rotation.z = spare ? (t.i % 2 ? 0.08 : -0.06) : 0;
   }
-  // flying tiles
+  // flying tiles (they keep their instance while in the air)
   for (let i = flying.length - 1; i >= 0; i--) {
     const f = flying[i]; const u = Math.min(1, (now - f.t0) / 650); const e = u * u * (3 - 2 * u);
     // screen-space target -> a point 6 units in front of the camera
@@ -320,12 +328,15 @@ function frame(now) {
     const dir = ndc.sub(camera.position).normalize(); const end = camera.position.clone().add(dir.multiplyScalar(6));
     const p = f.start.clone().lerp(end, e); p.y += Math.sin(u * Math.PI) * 1.2;
     const parent = f.t.mesh.parent; parent.worldToLocal(p); f.t.mesh.position.copy(p); f.t.mesh.scale.setScalar(1 - e * 0.6);
+    f.t.flying = u < 1;
     if (u >= 1) { f.t.mesh.visible = false; f.slot.el.textContent = f.t.letter; f.slot.el.classList.add('full'); f.slot.el.style.setProperty('--c', wordObjs[f.t.word].def.col); flying.splice(i, 1); }
   }
   // living birds call now and then
   if (state && T > nextBird) { const alive = Object.keys(BIRDS).filter(w => state.alive.has(w)); if (alive.length) { const w = alive[Math.floor(Math.random() * alive.length)]; A.birdCall(BIRDS[w], wordObjs[w].def.x / 20, 0.05); } nextBird = T + 2.5 + Math.random() * 4; }
   const r0 = performance.now(); if (!window.__noRender) renderer.render(scene, camera); if (DEBUG && (window.__nf = (window.__nf || 0) + 1) < 6) console.warn('frame ' + window.__nf + ' render ms ' + (performance.now() - r0).toFixed(0) + ' calls ' + renderer.info.render.calls);
   if (DEBUG) window.__info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, ms: dt * 1000 };
+  syncTiles();
+  if (shadowFrames > 0) { shadowFrames--; if (shadowFrames % 3 === 0) renderer.shadowMap.needsUpdate = true; }
   for (let i = timers.length - 1; i >= 0; i--) if (T >= timers[i].at) { const f = timers[i].fn; timers.splice(i, 1); f(); }
   if (!(Q.has('still') && T > 0.2)) requestAnimationFrame(frame); else stillFrame = frame;
 }
@@ -339,6 +350,7 @@ $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target=
 document.documentElement.classList.add('ready');
 
 if (DEBUG) {
+  window.__perf = (n = 30) => { const gl = renderer.getContext(); gl.finish(); const ts = []; const t0 = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(scene, camera); gl.finish(); ts.push(Math.round(performance.now() - a)); } return { ts: ts.join(','), err: gl.getError(), progs: renderer.info.programs.length, msPerFrame: (performance.now() - t0) / n, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, w: renderer.domElement.width, h: renderer.domElement.height }; };
   window.__game = {
     screenOf(word, i) { const t = wordObjs[word].tiles[i]; const v = new THREE.Vector3(); t.mesh.getWorldPosition(v); v.project(camera); return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight }; },
     tilesInfo() { return tiles.map(t => ({ word: t.word, i: t.i, letter: t.letter, state: t.state })); },

@@ -14,6 +14,7 @@ function rnd(seed) { let s = seed * 9301 + 49297; return () => { s = (s * 9301 +
 function mesh(geo, mat) { const m = own(new THREE.Mesh(geo, mat)); m.castShadow = true; m.receiveShadow = true; return m; }
 const DEAD_PLANT = new THREE.Color('#8a7a62');
 const GREY = new THREE.Color('#9a9a94');
+const DEAD_TINT = new THREE.Color('#8f8478');
 
 function stem(h, color = '#4f8a3a') { const g = new THREE.CylinderGeometry(0.012, 0.018, h, 4); g.translate(0, h / 2, 0); return mesh(g, M(color)); }
 
@@ -219,6 +220,29 @@ function misc(kind, R) {
   return { g, update: upd };
 }
 
+// Merge every mesh of a static model into one mesh with vertex colours (one draw call per model).
+function mergeStatic(group) {
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const pos = [], nor = [], col = []; const tmp = new THREE.Matrix4(), nm = new THREE.Matrix3();
+  group.traverse(o => {
+    if (!o.isMesh || o.material.transparent || o.material.map) return;
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    if (o.material.flatShading) { g.deleteAttribute('normal'); g.computeVertexNormals(); }
+    tmp.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(tmp);
+    const p = g.attributes.position, n = g.attributes.normal, c = o.material.color;
+    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); col.push(c.r, c.g, c.b); }
+    o.userData.merged = true;
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true;
+  // drop the merged originals, keep anything that was skipped (transparent or textured)
+  const kill = []; group.traverse(o => { if (o.userData.merged) kill.push(o); }); kill.forEach(o => o.parent.remove(o));
+  group.add(m); return m;
+}
+
 // Build the model for one word; returns a controller with update(t), setLife(target) and kill().
 export function buildCreature(word, kind, seed) {
   const R = rnd(seed + 1);
@@ -227,16 +251,21 @@ export function buildCreature(word, kind, seed) {
   else if (kind.startsWith('tree-')) c = tree(kind, R);
   else if (['bird-kingfisher', 'bird-wren', 'bird-magpie', 'bird-lark', 'bird-heron', 'otter', 'fish', 'newt', 'cygnet', 'adder'].includes(kind)) c = animal(kind, R);
   else c = misc(kind, R);
-  const leaves = kind.startsWith('animal') ? false : true;
   const mobile = /^(bird-|otter|fish|newt|cygnet|adder)/.test(kind) || kind === 'nectar';
+  let merged = null;
+  if (!mobile) { merged = mergeStatic(c.g); c.update = () => {}; }
   const ctrl = {
     group: c.g, kind, life: 1, away: 0, dead: false, mobile,
     update(t, dt) {
       if (this.dead) { if (mobile) this.away = Math.min(1.2, this.away + dt * 0.35); else this.life = Math.max(0, this.life - dt * 0.5); }
       c.update(t, mobile ? 1 : this.life, mobile ? this.away * this.away : 0, this);
-      if (!mobile && this.dead) {
-        // grey and brown out the living colours
-        c.g.traverse(o => { if (o.isMesh && o.userData.base) o.material.color.copy(o.userData.base).lerp(o.userData.leaf ? DEAD_PLANT : GREY, 1 - this.life); });
+      if (!mobile && this.dead && merged && this.life > -0.5) {
+        // fade the living colours to grey-brown and let it sag
+        const ca = merged.geometry.attributes.color; if (!this.orig) this.orig = ca.array.slice();
+        const k = 1 - this.life; const o = this.orig, a = ca.array;
+        for (let i = 0; i < a.length; i += 3) { const l = (o[i] * 0.3 + o[i + 1] * 0.59 + o[i + 2] * 0.11); a[i] = o[i] + (l * 0.9 + 0.08 - o[i]) * k; a[i + 1] = o[i + 1] + (l * 0.85 + 0.06 - o[i + 1]) * k; a[i + 2] = o[i + 2] + (l * 0.75 + 0.04 - o[i + 2]) * k; }
+        ca.needsUpdate = true; merged.scale.set(1, 0.6 + 0.4 * this.life, 1);
+        if (this.life <= 0) this.life = -1;
       }
       if (mobile && this.away > 1.1) c.g.visible = false;
     },

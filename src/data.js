@@ -60,7 +60,7 @@ export const NEEDS_WHY = {
   HERON: 'Herons eat small fish and newts.',
   KINGFISHER: 'Kingfishers eat small fish like minnows.',
   OTTER: 'Otters eat fish.',
-  ADDER: 'Adders live on heather heath.',
+  ADDER: 'In this valley, the adder lives on the heather heath.',
   LARK: 'Skylarks nest on the ground in open grassland.',
   MISTLETOE: 'Mistletoe grows on trees.',
   WREN: 'Wrens hide and nest in ivy, bramble and fern.',
@@ -73,8 +73,8 @@ export const REQUESTS = [
   { word: 'BROADBAND', who: 'The new houses', want: 'need BROADBAND.', done: 'Broadband reaches the lane.' },
   { word: 'VOICEMAIL', who: 'The surgery', want: 'needs VOICEMAIL.', done: 'Leave a message after the tone.' },
   { word: 'ATTACHMENT', who: 'The school', want: 'needs an ATTACHMENT.', done: 'Please see attachment.' },
-  { word: 'BLACKBERRY', who: 'The vicar', want: 'wants a BLACKBERRY.', done: 'The vicar has a BlackBerry.', note: '"Blackberry," the small purplish fruit, is out, and in its place is "BlackBerry," the wireless handheld device. (Christian Science Monitor, 2009)' },
+  { word: 'BLACKBERRY', who: 'The vicar', want: 'wants a BLACKBERRY.', done: 'The vicar has a BlackBerry.', note: '2009: "Blackberry," the small purplish fruit, is out, and in its place is "BlackBerry," the wireless handheld device. (Christian Science Monitor)' },
 ];
 
-// The fewest words anyone can lose for all six requests (tools/solver.mjs, beam search; optimum path keeps the kingfisher).
+// The fewest words lost on the best path tools/solver.mjs has found (beam search, not a proof); that path keeps the kingfisher.
 export const PAR = 11;

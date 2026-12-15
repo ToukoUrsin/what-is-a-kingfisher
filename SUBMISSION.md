@@ -10,15 +10,16 @@ The town on the hill wants the words that were added. The only letters are in th
 - The town asks for a word (BLOG, CHATROOM, BROADBAND, VOICEMAIL, ATTACHMENT, BLACKBERRY).
 - Hover a letter to see what it costs. Click to take it.
 - Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay in the grass, grey, and are free to take later.
-- The valley depends on itself. Take the minnow and the kingfisher, the otter and the heron go hungry. Take the heather and the adder has nowhere to live.
+- The valley depends on itself. Take the minnow and the kingfisher and the otter starve. Take the heather and the adder has nowhere to live.
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
 - Six requests, about ten minutes. Then a child at the school asks one question.
 
 Mouse or touch (tap a letter to see its cost, tap again to take it). Drag to turn the valley. Sound on.
 
 ## What is real
-- Every word in the valley was reported dropped from the Oxford Junior Dictionary, and every word the town asks for was reported added (Robert Macfarlane, Adventure Journal; Christian Science Monitor, 2009; CBC; Pratham Books; Gizmodo, 2015). Oxford University Press said its junior dictionary follows the words children use most; the dropped words are still in its larger dictionaries.
-- Who depends on whom in the valley is simplified from real ecology (catkins are hazel and willow flowers, kingfishers eat small fish, adders live on heather heath, skylarks nest in open grassland).
-- The fewest words anyone can lose for all six requests is 11 (checked by a solver that searches every way to pay). A player who always takes from the word with the most useful letters loses 16 and the kingfisher.
+- 24 of the valley's words are the ones Robert Macfarlane lists as dropped from the 2007 Oxford Junior Dictionary; the other 7 (blackberry, sycamore, violet, clover, magpie, minnow, wren) were reported gone by 2009 (Christian Science Monitor; CBC; Pratham Books; Gizmodo). The town's words were reported added. Oxford University Press said its junior dictionary follows the words children use most; the dropped words are still in its larger dictionaries.
+- A dictionary can't kill a kingfisher. The game turns Macfarlane's worry (children losing the names, and with them the noticing) into a valley where the cost is literal.
+- Who depends on whom is a simplified game rule drawn from real ecology (catkins are hazel and willow flowers, kingfishers and otters eat small fish).
+- The best path we have found loses 11 words and keeps the kingfisher (a search over every minimal way to pay each request, keeping the best 600 positions; not a proof). A player who always takes from the word with the most useful letters loses 16, the kingfisher first.
 
 Made for Jam for the Planet IV, theme: Everything has a cost.

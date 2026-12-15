@@ -169,7 +169,7 @@ function showRequest() {
   $('#req-who').innerHTML = r.who + ' ' + r.want.replace(r.word, '<b>' + r.word + '</b>');
   const box = $('#slots'); box.innerHTML = '';
   for (const s of slots) { const d = document.createElement('div'); d.className = 'slot'; d.dataset.ch = s.ch; d.textContent = ''; box.appendChild(d); s.el = d; }
-  $('#req-note').textContent = r.note || '';
+  $('#req-note').textContent = '';
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
 }
@@ -235,6 +235,7 @@ function requestDone() {
   const r = REQUESTS[reqIndex];
   $('#req').classList.add('done'); A.done(); growTown(reqIndex);
   const cost = state.lost.length - reqStartLost;
+  if (r.note) later(3700, () => toast(r.note, 5200));
   toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.'), 3600);
   busy = true;
   later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); });
@@ -272,7 +273,7 @@ function showEnd(alive) {
   const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
   const head = alive ? 'You kept the kingfisher.' : 'The kingfisher is gone.';
   const sub = 'You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.';
-  $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The fewest anyone can lose is ' + PAR + (alive ? '.' : ', and keep the kingfisher.');
+  $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The best path we have found loses ' + PAR + (alive ? '.' : ' and keeps the kingfisher.');
   $('#again').textContent = lost.length > PAR || !alive ? 'Try again: lose fewer' : 'Play again';
   $('#end-words').innerHTML = WORDS.map(d => '<span class="' + (lost.includes(d.w) ? 'gone' : 'kept') + '" style="--c:' + d.col + '">' + d.w.toLowerCase() + '</span>').join(' ');
   $('#end').classList.add('show');

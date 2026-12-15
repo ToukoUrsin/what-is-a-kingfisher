@@ -2,7 +2,7 @@
 // node tools/playtest.mjs ROOT OUTDIR PLAN(json array of arrays) TAG
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.HOME + '/hk/pwmod/node_modules/playwright-core');
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(process.env.HOME + '/hk/pwmod/node_modules/playwright-core')); }
 import { mkdirSync, writeFileSync, readFileSync, existsSync, statSync } from 'node:fs';
 import http from 'node:http'; import path from 'node:path';
 const [,, ROOT, OUT, PLANJ, TAG = 'opt', W = '1280', H = '720'] = process.argv; mkdirSync(OUT, { recursive: true });
@@ -10,14 +10,13 @@ const PLAN = JSON.parse(PLANJ);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!existsSync(p) || statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(readFileSync(p)); });
 await new Promise(res => srv.listen(0, '127.0.0.1', res));
-const exe = process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-linux64/chrome-headless-shell';
-const b = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const log = []; const ctx = await b.newContext({ viewport: { width: +W, height: +H } }); const p = await ctx.newPage();
 p.on('console', m => { if (['error'].includes(m.type())) log.push('console ' + m.text().slice(0, 300)); });
 p.on('pageerror', e => log.push('PAGEERROR ' + e.message));
 await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&lowq=1&still=1');
 await p.waitForTimeout(2000); await p.evaluate(() => window.__step(20, 50));
-await p.click('#begin'); await p.evaluate(() => window.__step(40, 50));
+await p.click(TAG.startsWith('hard') ? '#hard' : '#begin'); await p.evaluate(() => window.__step(40, 50));
 const step = (n = 10) => p.evaluate(n => window.__step(n, 50), n);
 let shots = 0;
 async function shot(name) { await p.screenshot({ path: OUT + '/' + TAG + '-' + String(++shots).padStart(2, '0') + '-' + name + '.png', timeout: 120000 }).catch(e => log.push('SHOT FAIL ' + name)); }

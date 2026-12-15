@@ -14,6 +14,8 @@ The town on the hill wants the words that were added. The only letters are in th
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
 - Six requests, about ten minutes. Then a child at the school asks one question.
 
+Then try the harder valley: seven requests (CELEBRITY joins them) and no hints about the fewest it can cost.
+
 Mouse or touch (tap a letter to see its cost, tap again to take it). Drag to turn the valley. Sound on.
 
 ## What is real

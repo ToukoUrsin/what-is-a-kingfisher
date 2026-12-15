@@ -2,7 +2,8 @@
 import * as THREE from '../vendor/three.module.js';
 import { buildWorld, setupLight, heightAt, WATER_Y, TOWN, buildGrowth } from './world.js';
 import { buildCreature } from './creatures.js';
-import { WORDS, REQUESTS, NEEDS_WHY, SOURCES, PAR } from './data.js';
+import { WORDS, REQUESTS as REQ6, NEEDS_WHY, SOURCES, PAR as PAR6, CELEBRITY_REQ, PAR_HARD } from './data.js';
+let HARD = false; let REQUESTS = REQ6; let PAR = PAR6;
 import { NEEDS, newState, wouldDie, take, letterCount } from './rules.js';
 import * as A from './audio.js';
 
@@ -163,14 +164,15 @@ function starveAll(dead) { let ch = true; while (ch) { ch = false; for (const w 
 let reqStartLost = 0, reqFewest = 0;
 function showRequest() {
   const r = REQUESTS[reqIndex];
-  reqStartLost = state.lost.length; reqFewest = fewestNow(r.word);
+  reqStartLost = state.lost.length; reqFewest = HARD ? Infinity : fewestNow(r.word);
   slots = r.word.split('').map(ch => ({ ch, filled: null }));
   const el = $('#req');
   $('#req-count').textContent = 'Request ' + (reqIndex + 1) + ' of ' + REQUESTS.length;
   $('#req-who').innerHTML = r.who + ' ' + r.want.replace(r.word, '<b>' + r.word + '</b>');
   const box = $('#slots'); box.innerHTML = '';
   for (const s of slots) { const d = document.createElement('div'); d.className = 'slot'; d.dataset.ch = s.ch; d.textContent = ''; box.appendChild(d); s.el = d; }
-  $('#req-note').textContent = reqFewest === 0 ? 'The letters are lying loose. This one is free.' : reqFewest === Infinity ? '' : 'Fewest it can cost now: ' + reqFewest + (reqFewest === 1 ? ' word.' : ' words.');
+  $('#toast').classList.remove('show');
+  $('#req-note').textContent = (r.note ? r.note + ' ' : '') + (HARD ? '' : reqFewest === 0 ? 'The letters are lying loose. This one is free.' : reqFewest === Infinity ? '' : 'Fewest it can cost now: ' + reqFewest + (reqFewest === 1 ? ' word.' : ' words.'));
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
 }
@@ -236,7 +238,6 @@ function requestDone() {
   const r = REQUESTS[reqIndex];
   $('#req').classList.add('done'); A.done(); growTown(reqIndex);
   const cost = state.lost.length - reqStartLost;
-  if (r.note) later(3700, () => toast(r.note, 5200));
   toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.'), 3600);
   busy = true;
   later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else beginEnding(); });
@@ -244,7 +245,7 @@ function requestDone() {
 
 // ---------- ending ----------
 function beginEnding() {
-  state.ending = true; $('#req').classList.remove('show'); $('#hud').classList.add('fade'); setHover(null);
+  state.ending = true; clearTimeout(toastT); $('#toast').classList.remove('show'); $('#req').classList.remove('show'); $('#hud').classList.add('fade'); setHover(null);
   const kf = wordObjs.KINGFISHER; const alive = state.alive.has('KINGFISHER');
   const school = new THREE.Vector3(TOWN.x + 3.4, heightAt(TOWN.x + 3.4, TOWN.z - 0.2), TOWN.z - 0.2);
   $('#req').style.display = 'none';
@@ -271,9 +272,9 @@ const timers = [];
 function later(ms, fn) { timers.push({ at: T + ms / 1000, fn }); }
 function showEnd(alive) {
   const lost = state.lost.map(l => l.word);
-  let best = null; try { best = JSON.parse(localStorage.getItem('wiak-best') || 'null'); } catch (e) {}
+  let best = null; try { best = JSON.parse(localStorage.getItem('wiak-best' + (HARD ? '-hard' : '')) || 'null'); } catch (e) {}
   const mine = { lost: lost.length, kf: alive };
-  if (!best || mine.lost < best.lost || (mine.lost === best.lost && mine.kf && !best.kf)) { try { localStorage.setItem('wiak-best', JSON.stringify(mine)); } catch (e) {} best = null; } const kept = WORDS.map(d => d.w).filter(w => !lost.includes(w));
+  if (!best || mine.lost < best.lost || (mine.lost === best.lost && mine.kf && !best.kf)) { try { localStorage.setItem('wiak-best' + (HARD ? '-hard' : ''), JSON.stringify(mine)); } catch (e) {} best = null; } const kept = WORDS.map(d => d.w).filter(w => !lost.includes(w));
   const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
   const head = alive ? 'You kept the kingfisher.' : 'The kingfisher is gone.';
   const sub = 'You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.';
@@ -376,12 +377,13 @@ function frame(now) {
 resize(); requestAnimationFrame(frame);
 
 // ---------- screens ----------
+$('#hard').addEventListener('click', () => { HARD = true; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)]; PAR = PAR_HARD; $('#begin').click(); });
 $('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.reload(); });
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
 $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a>: ' + WORDS.filter(d => d.src === s.id).map(d => d.w.toLowerCase()).join(', ') + '</li>').join('');
 document.documentElement.classList.add('ready');
-try { const b = JSON.parse(localStorage.getItem('wiak-best') || 'null'); if (b) document.querySelector('#title .fine').textContent += ' Your best so far: ' + b.lost + ' words lost' + (b.kf ? ', kingfisher kept.' : '.'); } catch (e) {}
+try { const b = JSON.parse(localStorage.getItem('wiak-best' + (HARD ? '-hard' : '')) || 'null'); if (b) document.querySelector('#title .fine').textContent += ' Your best so far: ' + b.lost + ' words lost' + (b.kf ? ', kingfisher kept.' : '.'); } catch (e) {}
 if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Tap a letter to see its cost. Tap it again to take it. Drag to look around.';
 
 if (DEBUG) {

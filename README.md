@@ -8,6 +8,8 @@ A browser game for Jam for the Planet IV (theme: "Everything has a cost!"). The 
 ## The measured number
 The best path the solver has found loses **11 of 31** words and keeps the kingfisher alive. A player who always takes from the living word with the most of the missing letters loses 16 (the kingfisher on the first request); taking the cheapest word each time without looking ahead loses 13; 300 random players lose a median of 23 and keep the kingfisher 6% of the time. Output: `tools/solver-output.txt`. Reproduce: `node tools/solver.mjs tools/config.json` (for each request it lists every minimal set of words that pays it, then keeps the best 600 positions across the six requests: a beam search, so 11 is the best found, not a proven minimum).
 
+Harder valley (seven requests with CELEBRITY, no hints): the best path found loses 12 and keeps the kingfisher (P7c in `tools/solver-output.txt`).
+
 ## How it works
 - Plain ES modules and three.js (vendored in `vendor/`), no build step. `src/rules.js` holds the whole rule set and is shared by the game and the solver.
 - `src/data.js`: every word, its habitat, its colour and its source; the six requests.

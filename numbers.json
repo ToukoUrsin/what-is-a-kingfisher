@@ -10,5 +10,7 @@
  "random_median_lost": 23,
  "random_kingfisher_kept_pct": 6,
  "children_age": 7,
- "source": "tools/solver-output.txt (P6), src/data.js"
+ "source": "tools/solver-output.txt (P6), src/data.js",
+ "hard_requests": 7,
+ "hard_best_path_found_lost": 12
 }

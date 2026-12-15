@@ -78,3 +78,6 @@ export const REQUESTS = [
 
 // The fewest words lost on the best path tools/solver.mjs has found (beam search, not a proof); that path keeps the kingfisher.
 export const PAR = 11;
+// Harder valley: the same six plus CELEBRITY, and no "fewest it can cost" hints. Best path found: 12 (tools/solver-output.txt, P7c).
+export const CELEBRITY_REQ = { word: 'CELEBRITY', who: 'The village fete', want: 'needs a CELEBRITY.', done: 'A celebrity opens the fete.' };
+export const PAR_HARD = 12;

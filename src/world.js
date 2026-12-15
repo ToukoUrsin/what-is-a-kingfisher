@@ -44,13 +44,13 @@ export const WATER_Y = -0.42;
 
 function groundColor(x, z, h) {
   const c = new THREE.Color();
-  const meadow = new THREE.Color('#9cbf5c'), wood = new THREE.Color('#5f8f44'), heath = new THREE.Color('#9a7a6a'), bank = new THREE.Color('#b9a979'), hill = new THREE.Color('#8fb35a');
+  const meadow = new THREE.Color('#a9bf66'), wood = new THREE.Color('#6a8f4a'), heath = new THREE.Color('#a08070'), bank = new THREE.Color('#c8b285'), hill = new THREE.Color('#9fba62');
   c.copy(meadow);
   const wt = Math.exp(-((x - 10) ** 2 + (z + 6) ** 2) / 70); c.lerp(wood, Math.min(1, wt * 1.4));
   const ht = Math.exp(-((x - 12) ** 2 + (z - 4.5) ** 2) / 16); c.lerp(heath, Math.min(0.85, ht * 1.2));
   const hl = Math.exp(-((x - TOWN.x) ** 2 + (z - TOWN.z) ** 2) / 40); c.lerp(hill, hl);
   if (h < WATER_Y + 0.25) c.lerp(bank, 0.75);
-  const n = vnoise(x * 0.9, z * 0.9) - 0.5; c.offsetHSL(0, 0, n * 0.06);
+  const n = vnoise(x * 0.9, z * 0.9) - 0.5, n2 = vnoise(x * 0.25 + 3, z * 0.25 + 9) - 0.5; c.offsetHSL(n2 * 0.03, n2 * 0.08, n * 0.07 + n2 * 0.05);
   return c;
 }
 
@@ -169,7 +169,7 @@ export function setupLight(scene, renderer) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const hemi = new THREE.HemisphereLight('#fff4e0', '#5a6a3a', 0.9); scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#ffe8c2', 2.2); sun.position.set(-14, 22, 12); sun.castShadow = true;
+  const sun = new THREE.DirectionalLight('#ffe2b0', 2.4); sun.position.set(-14, 22, 12); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 80; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
   scene.add(sun);
   // sky gradient

@@ -136,7 +136,7 @@ function syncTiles() {
   for (const t of tiles) { inst.setMatrixAt(t.idx, (t.state === 'used' && !t.flying) || !t.mesh.visible || !t.mesh.parent.visible ? _zero : t.mesh.matrixWorld); inst.setColorAt(t.idx, t.col); }
   inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
 }
-function faceRows() { for (const w of Object.values(wordObjs)) { w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; } }
+function faceRows() { const rs = PUZZLE >= 0 ? 1.25 : 1.12; for (const w of Object.values(wordObjs)) { w.row.rotation.x = -(CAM.pitch * 0.62); w.row.rotation.y = CAM.yaw; w.row.scale.setScalar(rs); } }
 
 // ---------- game state ----------
 let state = null; let reqIndex = 0; let slots = []; let busy = false;
@@ -151,8 +151,14 @@ function startGame() {
   if (lv) { // frame the small valley
     const xs = lv.pool.map(w => wordObjs[w].def.x), zs = lv.pool.map(w => wordObjs[w].def.z);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-    const span = Math.max(Math.max(...xs) - Math.min(...xs) + 8, (Math.max(...zs) - Math.min(...zs) + 6) * 1.6);
-    CAM.wantTarget.set(cx, 0, cz + 0.8); CAM.wantDist = Math.max(22, Math.min(50, span * 1.25)) * (PHONE ? 1.4 : Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.0; CAM.wantYaw = 0;
+    // fit: grow the distance until every word row (both ends) and creature is inside the safe frame
+    const pts = []; for (const w of lv.pool) { const o = wordObjs[w]; const half = (o.def.w.length * (TILE_W + GAP)) / 2 * 1.25; o.row.updateMatrixWorld(true);
+      for (const sx of [-half, half]) pts.push(new THREE.Vector3(o.def.x + sx, o.row.position.y - 0.6, o.def.z + 1.25)); }
+    CAM.pitch = CAM.wantPitch = 0.92; CAM.yaw = CAM.wantYaw = 0; CAM.target.set(cx, 0, cz + 0.6); CAM.wantTarget.copy(CAM.target);
+    const top = PHONE ? 0.26 : 0.19, bottom = 0.91, side = 0.04;
+    for (let d = 14; d < 70; d += 1) { CAM.dist = CAM.wantDist = d; placeCamera(10); camera.updateMatrixWorld(true);
+      const ok = pts.every(p => { const v = p.clone().project(camera); const sx = (v.x + 1) / 2, sy = (1 - v.y) / 2; return sx > side && sx < 1 - side && sy > top && sy < bottom; });
+      if (ok) break; }
   }
   showRequest();
 }

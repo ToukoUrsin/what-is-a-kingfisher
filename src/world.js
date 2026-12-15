@@ -96,8 +96,8 @@ export function buildWorld(scene) {
   // front water face where the river leaves the island
   // town on the hill
   const town = buildTown(); town.position.set(TOWN.x, heightAt(TOWN.x, TOWN.z), TOWN.z); root.add(town);
-  // scattered grass tufts and stones (instanced)
-  scatter(root);
+  // a footbridge where the lane from the town crosses the river, and a few stones
+  stones(root);
   return { root, ground, water, town };
 }
 
@@ -139,6 +139,17 @@ function buildTown() {
   for (const [x, z] of [[-3.2, 1.6], [3.8, 2.2], [-3.4, -3.2]]) { const tr = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 6), new THREE.MeshStandardMaterial({ color: '#4f7f3a', flatShading: true })); tr.position.set(x, 0.7, z); tr.castShadow = true; t.add(tr); }
   t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return t;
+}
+function bridge(root) {
+  const g = new THREE.Group(); const wood = new THREE.MeshStandardMaterial({ color: '#8a6440', roughness: 0.9 });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.0), wood); deck.position.y = 0.25; g.add(deck);
+  for (const z of [-0.45, 0.45]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 0.06), wood); rail.position.set(0, 0.6, z); g.add(rail); for (const x of [-1.5, 0, 1.5]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.45, 0.07), wood); p.position.set(x, 0.4, z); g.add(p); } }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.position.set(-5.4, WATER_Y + 0.2, -4.1); g.rotation.y = -0.45; root.add(g);
+}
+function stones(root) {
+  const m = new THREE.MeshStandardMaterial({ color: '#a9a294', roughness: 1, flatShading: true });
+  for (let i = 0; i < 40; i++) { const x = (hash(i, 31) - 0.5) * 38, z = (hash(i, 37) - 0.5) * 27; const h = heightAt(x, z); if (h < WATER_Y + 0.1) continue; const s = 0.12 + hash(i, 41) * 0.25; const st = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), m); st.position.set(x, h + s * 0.3, z); st.scale.y = 0.6; st.rotation.y = i; st.castShadow = st.receiveShadow = true; root.add(st); }
 }
 function scatter(root) {
   const tuft = new THREE.ConeGeometry(0.06, 0.32, 4); const tm = new THREE.MeshStandardMaterial({ color: '#8fb050', flatShading: true });

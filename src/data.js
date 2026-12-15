@@ -75,3 +75,6 @@ export const REQUESTS = [
   { word: 'ATTACHMENT', who: 'The school', want: 'needs an ATTACHMENT.', done: 'Please see attachment.' },
   { word: 'BLACKBERRY', who: 'The vicar', want: 'wants a BLACKBERRY.', done: 'The vicar has a BlackBerry.', note: '"Blackberry," the small purplish fruit, is out, and in its place is "BlackBerry," the wireless handheld device. (Christian Science Monitor, 2009)' },
 ];
+
+// The fewest words anyone can lose for all six requests (tools/solver.mjs, beam search; optimum path keeps the kingfisher).
+export const PAR = 11;

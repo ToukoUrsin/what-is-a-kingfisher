@@ -30,7 +30,7 @@ async function run(w, h, tag, touch = false) {
   const sc = await p.evaluate(({ w, h }) => { const g = window.__game; const t = g.wordObjs.BEECH.tiles[0]; const V = t.mesh.position.constructor; const v = new V(); t.mesh.getWorldPosition(v); const cam = window.__cam; return null; }, { w, h });
   if (MODE === 'play') {
     // play the solver's optimum: BLOG from BEECH(B), DANDELION(L,O), MAGPIE(G)
-    const seq = [['BEECH', 0], ['DANDELION', 8], ['DANDELION', 7], ['MAGPIE', 2]];
+    const seq = [['BEECH', 0], ['DANDELION', 5], ['DANDELION', 7], ['MAGPIE', 2]];
     for (const [wd, i] of seq) { await p.evaluate(([wd, i]) => window.__game.takeLetter(wd, i), [wd, i]); await p.waitForTimeout(700); await p.evaluate((n) => window.__step && window.__step(n, 100), 7); }
     await p.screenshot({ path: OUT + '/' + tag + '-03-blog.png', timeout: 120000 }).catch(e => log.push('SHOT FAIL ' + e.message.split('\n')[0]));
     await p.waitForTimeout(3500); await p.evaluate((n) => window.__step && window.__step(n, 100), 35);
@@ -43,9 +43,9 @@ async function run(w, h, tag, touch = false) {
   log.push(tag + ' info ' + JSON.stringify(await p.evaluate(() => window.__info)));
   await ctx.close();
 }
-await run(1280, 720, 'd').catch(e => log.push('d ERR ' + e.message.split('\n')[0]));
+if (MODE !== 'play') await run(1280, 720, 'd').catch(e => log.push('d ERR ' + e.message.split('\n')[0]));
 if (MODE === 'play') await run(1280, 720, 'p', false).catch(e => log.push('play ERR ' + e.message));
-await run(390, 844, 'm', true).catch(e => log.push('m ERR ' + e.message.split('\n')[0]));
+if (MODE !== 'play') await run(390, 844, 'm', true).catch(e => log.push('m ERR ' + e.message.split('\n')[0]));
 writeFileSync(OUT + '/log.txt', log.join('\n'));
 console.log(log.join('\n'));
 await b.close(); srv.close();

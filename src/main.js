@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { buildWorld, setupLight, heightAt, WATER_Y, TOWN } from './world.js';
 import { buildCreature } from './creatures.js';
-import { WORDS, REQUESTS, NEEDS_WHY, SOURCES } from './data.js';
+import { WORDS, REQUESTS, NEEDS_WHY, SOURCES, PAR } from './data.js';
 import { NEEDS, newState, wouldDie, take, letterCount } from './rules.js';
 import * as A from './audio.js';
 
@@ -20,7 +20,8 @@ const world = buildWorld(scene);
 if (LOWQ) { renderer.shadowMap.enabled = false; }
 
 // ---------- camera ----------
-const CAM = { yaw: 0, pitch: 0.86, dist: 50, target: new THREE.Vector3(0.3, 0, -0.4), wantYaw: 0, wantDist: 50, wantTarget: new THREE.Vector3(0.3, 0, -0.4), wantPitch: 0.86 };
+const HOME = new THREE.Vector3(0.3, 0, -0.4);
+const CAM = { yaw: 0, pitch: 1.02, dist: 50, target: HOME.clone(), wantYaw: 0, wantDist: 50, wantTarget: HOME.clone(), wantPitch: 1.02 };
 function placeCamera(dt) {
   const k = 1 - Math.exp(-dt * 3);
   CAM.yaw += (CAM.wantYaw - CAM.yaw) * k; CAM.dist += (CAM.wantDist - CAM.dist) * k; CAM.pitch += (CAM.wantPitch - CAM.pitch) * k;
@@ -33,7 +34,7 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   // keep the whole valley in view on narrow screens
   PHONE = camera.aspect < 0.9;
-  CAM.wantDist = PHONE ? 46 : 50 * Math.max(1, 1.62 / camera.aspect); if (state && state.ending) CAM.wantDist = endDist;
+  CAM.wantDist = PHONE ? 46 : 56 * Math.max(1, 1.62 / camera.aspect); if (state && state.ending) CAM.wantDist = endDist;
   scene.fog.near = CAM.wantDist + 10; scene.fog.far = CAM.wantDist + 70;
   camera.updateProjectionMatrix();
 }
@@ -72,16 +73,19 @@ const tileGroup = new THREE.Group(); scene.add(tileGroup);
 
 // spread the words so no two signs overlap (simple relaxation, deterministic)
 function layout() {
-  const R = WORDS.map(d => ({ d, x: d.x, z: d.z, hw: (d.w.length * (TILE_W + GAP)) / 2 + 0.45, hd: 1.45 }));
-  for (let it = 0; it < 400; it++) {
+  // each word is a box in x/z: its sign in front, its creature behind (trees reach further back over the rows behind them)
+  const R = WORDS.map(d => { const tall = /^(tree-|mistletoe)/.test(d.kind); return { d, x: d.x, z: d.z, hw: (d.w.length * (TILE_W + GAP)) / 2 + 0.45, back: tall ? 3.6 : 1.1, front: 2.0 }; });
+  for (let it = 0; it < 500; it++) {
     for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
-      const a = R[i], b = R[j]; const ox = a.hw + b.hw - Math.abs(a.x - b.x), oz = a.hd + b.hd - Math.abs(a.z - b.z);
-      if (ox > 0 && oz > 0) { if (ox < oz * 1.6) { const s = Math.sign(a.x - b.x) || 1; a.x += s * ox / 2; b.x -= s * ox / 2; } else { const s = Math.sign(a.z - b.z) || 1; a.z += s * oz / 2; b.z -= s * oz / 2; } }
+      const a = R[i], b = R[j]; const ox = a.hw + b.hw - Math.abs(a.x - b.x);
+      const [f, r] = a.z < b.z ? [a, b] : [b, a]; // f is further back
+      const oz = (f.z + f.front) - (r.z - r.back);
+      if (ox > 0 && oz > 0) { if (ox < oz * 1.4) { const s = Math.sign(a.x - b.x) || 1; a.x += s * ox / 2; b.x -= s * ox / 2; } else { f.z -= oz / 2; r.z += oz / 2; } }
     }
     for (const r of R) {
-      r.x = Math.max(-19.6 + r.hw, Math.min(19.6 - r.hw, r.x)); r.z = Math.max(-13.4, Math.min(12.6, r.z));
+      r.x = Math.max(-19.6 + r.hw, Math.min(19.6 - r.hw, r.x)); r.z = Math.max(-13.6, Math.min(12.6, r.z));
       const dx = r.x - (TOWN.x + 1), dz = r.z - (TOWN.z + 1); const d = Math.hypot(dx, dz); if (d < 6.2) { r.x = TOWN.x + 1 + dx / d * 6.2; r.z = TOWN.z + 1 + dz / d * 6.2; }
-      r.x += (r.d.x - r.x) * 0.01; r.z += (r.d.z - r.z) * 0.01; // stay near home
+      r.x += (r.d.x - r.x) * 0.008; r.z += (r.d.z - r.z) * 0.008;
     }
   }
   for (const r of R) { r.d.x = r.x; r.d.z = r.z; }
@@ -111,7 +115,7 @@ function buildWords() {
     }
     const cr = buildCreature(def.w, def.kind, wi * 13 + 5);
     const cy = Math.max(heightAt(def.x, def.z), /^(otter|fish|cygnet)$/.test(def.kind) ? WATER_Y : -9);
-    cr.group.position.set(def.x, cy, def.z); cr.group.scale.setScalar(def.s || 1.7); scene.add(cr.group);
+    cr.group.position.set(def.x, cy, def.z); cr.group.scale.setScalar(def.s || (/^(tree-|mistletoe)/.test(def.kind) ? 1.15 : 1.7)); scene.add(cr.group);
     cr.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     wordObjs[def.w] = { def, tiles: ts, creature: cr, row, band };
   });
@@ -237,7 +241,7 @@ function showEnd(alive) {
     sub = kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + req + '.' : 'You took its ' + kfLoss.letter + ' for the ' + req + '.';
     sub += ' You lost ' + lost.length + ' of ' + WORDS.length + ' words.';
   }
-  $('#end-head').textContent = head; $('#end-sub').textContent = sub;
+  $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The fewest anyone can lose is ' + PAR + '.';
   $('#end-words').innerHTML = WORDS.map(d => '<span class="' + (lost.includes(d.w) ? 'gone' : 'kept') + '" style="--c:' + d.col + '">' + d.w.toLowerCase() + '</span>').join(' ');
   $('#end').classList.add('show');
 }
@@ -287,7 +291,7 @@ window.addEventListener('pointerup', e => {
   }
   if (t) { takeTile(t); setHover(pick(e.clientX, e.clientY), e.clientX, e.clientY); }
 });
-canvas.addEventListener('wheel', e => { e.preventDefault(); const base = PHONE ? 46 : 50 * Math.max(1, 1.62 / camera.aspect); CAM.wantDist = Math.max(base * 0.45, Math.min(base * 1.15, CAM.wantDist * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); const base = PHONE ? 46 : 56 * Math.max(1, 1.62 / camera.aspect); CAM.wantDist = Math.max(base * 0.45, Math.min(base * 1.15, CAM.wantDist * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
 window.addEventListener('resize', resize);
 
 // ---------- loop ----------

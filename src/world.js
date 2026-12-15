@@ -44,7 +44,7 @@ export const WATER_Y = -0.42;
 
 function groundColor(x, z, h) {
   const c = new THREE.Color();
-  const meadow = new THREE.Color('#a9bf66'), wood = new THREE.Color('#6a8f4a'), heath = new THREE.Color('#a08070'), bank = new THREE.Color('#c8b285'), hill = new THREE.Color('#9fba62');
+  const meadow = new THREE.Color('#b6d27a'), wood = new THREE.Color('#7fa85c'), heath = new THREE.Color('#b0907c'), bank = new THREE.Color('#d6c294'), hill = new THREE.Color('#acca74');
   c.copy(meadow);
   const wt = Math.exp(-((x - 10) ** 2 + (z + 6) ** 2) / 70); c.lerp(wood, Math.min(1, wt * 1.4));
   const ht = Math.exp(-((x - 12) ** 2 + (z - 4.5) ** 2) / 16); c.lerp(heath, Math.min(0.85, ht * 1.2));
@@ -165,10 +165,10 @@ function scatter(root) {
 }
 
 export function setupLight(scene, renderer) {
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.16;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  const hemi = new THREE.HemisphereLight('#fff4e0', '#5a6a3a', 0.9); scene.add(hemi);
+  const hemi = new THREE.HemisphereLight('#fff6e6', '#71814c', 1.1); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffe2b0', 2.4); sun.position.set(-14, 22, 12); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 80; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
   scene.add(sun);

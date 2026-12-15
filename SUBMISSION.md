@@ -18,13 +18,13 @@ The town on the hill wants the words that were added. The only letters are in th
 
 You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by trying every way to pay, and the obvious play always loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests (CELEBRITY joins them).
 
-Mouse or touch (tap a letter to see its cost, tap again to take it). Drag to turn the valley. Sound on.
+Mouse or touch (tap a letter to see its cost, tap again to take it). Loose letters fly into the order by themselves, so every click is a choice of which word to spend. Drag to turn the valley (on a phone, drag to move it). Sound on.
 
 ## What is real
 - 24 of the valley's words are the ones Robert Macfarlane lists as dropped from the 2007 Oxford Junior Dictionary; the other 7 (blackberry, sycamore, violet, clover, magpie, minnow, wren) were reported gone by 2009 (Christian Science Monitor; CBC; Pratham Books; Gizmodo). The town's words were reported added. Oxford University Press said its junior dictionary follows the words children use most; the dropped words are still in its larger dictionaries.
 - Why words had to go: "We are limited by how big the dictionary can be – little hands must be able to handle it" (Vineeta Gupta, head of children's dictionaries at Oxford University Press, to the Daily Telegraph in December 2008, as quoted by the Christian Science Monitor in 2009). Every word in costs a word out. That is the rule this game runs on.
 - A dictionary can't kill a kingfisher. The game turns Macfarlane's worry (children losing the names, and with them the noticing) into a valley where the cost is literal.
-- Who depends on whom is a simplified game rule drawn from real ecology (catkins are hazel and willow flowers; kingfishers eat small fish and tadpoles; otters and herons eat fish and newts).
+- Who depends on whom is a simplified game rule drawn from real ecology (catkins are hazel and willow flowers; kingfishers eat small fish and tadpoles, so here they live off the minnow and the newt's young; otters and herons eat fish and newts).
 - The best path we have found loses 11 words and keeps the kingfisher (a search over every minimal way to pay each request, keeping the best 600 positions; not a proof). A player who always takes from the word with the most useful letters loses 15, the kingfisher first.
 
 Made for Jam for the Planet IV, theme: Everything has a cost.

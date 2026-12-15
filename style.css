@@ -83,7 +83,7 @@ button.link:hover { background: none; color: #2b2620; }
 @media (max-width: 640px) { #undo { left: 54px; right: auto; bottom: 40px; font-size: 12px; padding: 6px 10px; } #lost { bottom: 36px !important; } #toast { bottom: 80px; max-width: 92vw; font-size: 14px; } }
 #refuse { pointer-events: auto; position: fixed; left: 170px; bottom: 14px; font-size: 14px; padding: 7px 12px; background: rgba(247,241,227,0.92); color: #7a2e1e; border: 1px solid #c9bea8; }
 @media (max-width: 640px) { #refuse { left: auto; right: 10px; bottom: 76px; font-size: 12px; } }
-#grade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(255,236,200,0) 55%, rgba(70,48,24,0.28) 100%), linear-gradient(180deg, rgba(255,214,150,0.10), rgba(255,214,150,0) 40%); mix-blend-mode: multiply; z-index: 1; }
+#grade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, rgba(255,236,200,0) 55%, rgba(70,48,24,0.12) 100%), linear-gradient(180deg, rgba(255,214,150,0.06), rgba(255,214,150,0) 40%); mix-blend-mode: multiply; z-index: 1; }
 section, #tip, #toast { z-index: 3; }
 #undo { border-radius: 20px; padding: 8px 16px; box-shadow: 0 3px 10px rgba(40,30,10,0.15); }
 #req { border: 1px solid rgba(120,100,70,0.18); }

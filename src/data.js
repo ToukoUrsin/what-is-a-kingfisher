@@ -20,17 +20,17 @@ export const SOURCES = [
 // src: which source lists the word as dropped.
 export const WORDS = [
   // woodland, back right
-  { w: 'ASH', kind: 'tree-ash', x: 8.5, z: -7.6, col: '#7fa35a', src: 'macfarlane' },
-  { w: 'BEECH', kind: 'tree-beech', x: 12.6, z: -6.2, col: '#a8743a', src: 'macfarlane' },
+  { w: 'ASH', kind: 'tree-ash', x: 9.3, z: -7.6, col: '#7fa35a', src: 'macfarlane' },
+  { w: 'BEECH', kind: 'tree-beech', x: 13.7, z: -5.7, col: '#a8743a', src: 'macfarlane' },
   { w: 'SYCAMORE', kind: 'tree-sycamore', x: 4.2, z: -8.6, col: '#4f8f3f', src: 'csm' },
   { w: 'HAZEL', kind: 'tree-hazel', x: 13.4, z: -2.4, col: '#8b7a3c', src: 'macfarlane' },
-  { w: 'CATKIN', kind: 'catkin', x: 9.6, z: -3.6, col: '#c9b850', src: 'macfarlane' },
+  { w: 'CATKIN', kind: 'catkin', x: 10.4, z: -3.6, col: '#c9b850', src: 'macfarlane' },
   { w: 'ACORN', kind: 'tree-oak', x: 16.2, z: -8.4, col: '#8a6a2a', src: 'macfarlane' },
   { w: 'CONKER', kind: 'tree-chestnut', x: 0.6, z: -9.4, col: '#8a3a1a', src: 'macfarlane' },
-  { w: 'MISTLETOE', kind: 'mistletoe', x: 8.2, z: -11.2, col: '#c2d08a', src: 'macfarlane' },
+  { w: 'MISTLETOE', kind: 'mistletoe', x: 10.0, z: -11.2, col: '#c2d08a', src: 'macfarlane' },
   { w: 'IVY', kind: 'ivy', x: 17.2, z: -4.4, col: '#2f6f3a', src: 'macfarlane' },
   { w: 'FERN', kind: 'fern', x: 16.4, z: -0.6, col: '#5c9a46', src: 'macfarlane' },
-  { w: 'BLUEBELL', kind: 'flower-bluebell', x: 4.6, z: -4.8, col: '#5a6ad8', src: 'macfarlane' },
+  { w: 'BLUEBELL', kind: 'flower-bluebell', x: 4.0, z: -4.8, col: '#5a6ad8', src: 'macfarlane' },
   { w: 'WREN', kind: 'bird-wren', x: 12.8, z: 1.4, col: '#8a5a32', src: 'cbc' },
   { w: 'MAGPIE', kind: 'bird-magpie', x: 3.0, z: -12.2, col: '#3a4a6a', src: 'pratham' },
   // river and pond, centre
@@ -61,7 +61,7 @@ export const NEEDS_WHY = {
   CATKIN: 'Catkins are the flowers of hazel and willow.',
   NECTAR: 'Nectar comes from the flowers.',
   HERON: 'Herons eat small fish and newts.',
-  KINGFISHER: 'Kingfishers eat small fish and tadpoles.',
+  KINGFISHER: 'Kingfishers eat small fish, and tadpoles: here, the minnow and the newt\'s young.',
   OTTER: 'Otters eat fish and amphibians.',
   ADDER: 'Adders live on heath and rough grassland.',
   LARK: 'Skylarks nest on the ground in open grassland.',
@@ -103,7 +103,7 @@ export const LEVELS = [
   ],
   "par": 3,
   "greedy": 5,
-  "hint": "Some words feed others. Hover before you take."
+  "hint": "Some words feed others. Hover before you take. Loose letters fly in by themselves."
  },
  {
   "name": "The copse",

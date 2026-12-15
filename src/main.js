@@ -212,6 +212,7 @@ function showRequest() {
 
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
+  autoFill(); checkDone(1400);
 }
 function needIndex(ch) { return slots.findIndex(s => s.ch === ch && !s.filled); }
 function updateLost() {
@@ -250,16 +251,16 @@ function tipFor(t) {
 function whyLine(w) { const n = NEEDS[w]; if (!n) return ''; return '<div class="muted">' + (NEEDS_WHY[w] || '') + '</div>'; }
 
 const moves = []; let reqStartMove = 0; let replaying = false;
-function takeTile(t) {
-  if (!replaying && (busy || !state || state.ending)) return;
+function takeTile(t, auto = false) {
+  if (!replaying && !auto && (busy || !state || state.ending)) return;
   if (t.state === 'used') return;
   const si = needIndex(t.letter);
   if (si < 0) { t.shake = 1; A.nope(); toast('The town needs no ' + t.letter + ' right now.'); return; }
   const wasAlive = t.state === 'alive';
   const res = take(state, t.word, t.letter, reqIndex);
   if (!res.ok) return;
-  moves.push(t.idx);
-  if (!replaying) A.pluck();
+  if (!auto) moves.push(t.idx);
+  if (!replaying && !auto) A.pluck();
   // the tile flies to the slot
   t.state = 'used';
   if (replaying) { t.mesh.visible = false; slots[si].el.textContent = t.letter; slots[si].el.classList.add('full'); slots[si].el.style.setProperty('--c', wordObjs[t.word].def.col); }
@@ -278,7 +279,13 @@ function takeTile(t) {
     updateLost();
   }
   $('#undo').style.display = '';
-  if (slots.every(s => s.filled)) { if (replaying) { if (PUZZLE < 0) growTown(reqIndex); reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); } else later(900, requestDone); }
+  if (!auto) autoFill();
+  if (!auto) checkDone(900);
+}
+function checkDone(ms) { if (slots.every(s => s.filled)) { if (replaying) { if (PUZZLE < 0) growTown(reqIndex); reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); } else { busy = true; later(ms, requestDone); } } }
+// loose letters are free and all alike, so they fly into the order by themselves (no choice is lost)
+function autoFill() {
+  for (const s of slots) { if (s.filled) continue; const x = tiles.find(x => x.state === 'spare' && x.letter === s.ch && x.mesh.visible && x.mesh.parent.visible); if (x) takeTile(x, true); }
 }
 // Undo this request: reload and replay every move made before it (the game has no randomness)
 function keepQ() { return ['debug', 'still', 'lowq'].filter(k => Q.has(k)).map(k => '&' + k + '=1').join(''); }
@@ -458,7 +465,7 @@ function frame(now) {
     if (t.state === 'used') continue;
     const target = (hover === t ? 1 : 0); t.lift += (target - t.lift) * Math.min(1, dt * 12);
     if (t.shake > 0) t.shake = Math.max(0, t.shake - dt * 3);
-    t.mesh.position.set(t.base.x + Math.sin(T * 50) * 0.05 * t.shake, t.base.y + t.lift * 0.12, t.base.z + t.lift * 0.1);
+    t.mesh.position.set(t.base.x + Math.sin(T * 50) * 0.05 * t.shake, t.base.y + t.lift * 0.12, t.base.z + t.lift * 0.1); t.mesh.scale.setScalar(1 + t.lift * 0.3);
     const spare = t.state === 'spare';
     const needed = state && !state.ending && needIndex(t.letter) >= 0;
     const col = spare ? (needed ? '#f3e3a6' : '#a8a296') : (t.tint ? '#ffb3a8' : needed ? '#fff3cf' : '#eae6dc');

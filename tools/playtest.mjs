@@ -16,7 +16,7 @@ p.on('console', m => { if (['error'].includes(m.type())) log.push('console ' + m
 p.on('pageerror', e => log.push('PAGEERROR ' + e.message));
 await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&lowq=1&still=1');
 await p.waitForTimeout(2000); await p.evaluate(() => window.__step(20, 50));
-await p.click(TAG.startsWith('hard') ? '#hard' : TAG.startsWith('small') ? '#puzzles' : '#begin'); await p.evaluate(() => window.__step(40, 50));
+await p.click(TAG.startsWith('hard') ? '#hard' : TAG.startsWith('small') ? '#begin' : '#puzzles'); await p.evaluate(() => window.__step(40, 50));
 const step = (n = 10) => p.evaluate(n => window.__step(n, 50), n);
 let shots = 0;
 async function shot(name) { await p.screenshot({ path: OUT + '/' + TAG + '-' + String(++shots).padStart(2, '0') + '-' + name + '.png', timeout: 120000 }).catch(e => log.push('SHOT FAIL ' + name)); }

@@ -2,6 +2,8 @@
 
 **In 2007 the Oxford Junior Dictionary, a dictionary for children of about seven, dropped words like acorn, bluebell, heron, kingfisher and otter. It added blog, broadband, chatroom and voice-mail.**
 
+Why it matters: in 2002, British eight-year-olds could name nearly 80% of Pokémon types but fewer than half of common wildlife species (Balmford et al., Science). We protect what we can name.
+
 This game is a valley made of the words it dropped. Every plant and animal stands in the grass as its own name: BLUEBELL is eight tiles with bluebells nodding over them, KINGFISHER waits on a branch over the river.
 
 The town on the hill wants the words that were added. The only letters are in the valley.
@@ -12,9 +14,9 @@ The town on the hill wants the words that were added. The only letters are in th
 - Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay in the grass, grey, and are free to take later.
 - The valley depends on itself. Take the minnow and the newt, and the kingfisher, the otter and the heron starve. Take the heather and the pasture, and the adder has nowhere to live.
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
-- Six requests, about ten minutes. Then a child at the school asks one question, and you have to show them the answer.
+- Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there.
 
-Two more ways to play: **Small valleys**, five puzzle valleys where the fewest possible loss is proven by trying every way to pay (the obvious play always loses more), and the **Harder valley**: seven requests (CELEBRITY joins them).
+You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by trying every way to pay, and the obvious play always loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests (CELEBRITY joins them).
 
 Mouse or touch (tap a letter to see its cost, tap again to take it). Drag to turn the valley. Sound on.
 

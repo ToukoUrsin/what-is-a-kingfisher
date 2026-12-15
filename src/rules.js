@@ -12,7 +12,7 @@ export const NEEDS = {
   OTTER: ['MINNOW', 'NEWT'],
   ADDER: ['HEATHER', 'PASTURE'],
   LARK: ['PASTURE'],
-  MISTLETOE: ['ASH', 'WILLOW', 'HAZEL', 'SYCAMORE', 'BEECH'],
+  MISTLETOE: ['ASH', 'WILLOW', 'SYCAMORE'],
   WREN: ['IVY', 'BLACKBERRY', 'FERN'],
 };
 

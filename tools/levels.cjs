@@ -1,6 +1,6 @@
 
 const WORDLIST = ["ASH","BEECH","SYCAMORE","HAZEL","CATKIN","ACORN","CONKER","MISTLETOE","IVY","FERN","BLUEBELL","WREN","MAGPIE","WILLOW","KINGFISHER","HERON","OTTER","MINNOW","NEWT","CYGNET","PASTURE","LARK","BUTTERCUP","COWSLIP","DANDELION","CLOVER","VIOLET","NECTAR","BLACKBERRY","HEATHER","ADDER"];
-const NEEDS = {"CATKIN":["HAZEL","WILLOW"],"NECTAR":["BLUEBELL","BUTTERCUP","COWSLIP","DANDELION","HEATHER","CLOVER","VIOLET","BLACKBERRY"],"HERON":["MINNOW","NEWT"],"KINGFISHER":["MINNOW","NEWT"],"OTTER":["MINNOW","NEWT"],"ADDER":["HEATHER","PASTURE"],"LARK":["PASTURE"],"MISTLETOE":["ASH","WILLOW","HAZEL","SYCAMORE","BEECH"],"WREN":["IVY","BLACKBERRY","FERN"]};
+const NEEDS = {"CATKIN":["HAZEL","WILLOW"],"NECTAR":["BLUEBELL","BUTTERCUP","COWSLIP","DANDELION","HEATHER","CLOVER","VIOLET","BLACKBERRY"],"HERON":["MINNOW","NEWT"],"KINGFISHER":["MINNOW","NEWT"],"OTTER":["MINNOW","NEWT"],"ADDER":["HEATHER","PASTURE"],"LARK":["PASTURE"],"MISTLETOE":["ASH","WILLOW","SYCAMORE"],"WREN":["IVY","BLACKBERRY","FERN"]};
 const lc = s => { const c={}; for (const ch of s) c[ch]=(c[ch]||0)+1; return c; };
 function starve(valley, dead){ const d=new Set(dead); let ch=true; while(ch){ch=false; for(const w of valley){ if(d.has(w)) continue; const n=(NEEDS[w]||[]).filter(x=>valley.includes(x)); if(n.length&&n.every(x=>d.has(x))){d.add(w);ch=true;}}} return d; }
 function solveLevel(valley, reqs){

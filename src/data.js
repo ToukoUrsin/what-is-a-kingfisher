@@ -61,11 +61,11 @@ export const NEEDS_WHY = {
   CATKIN: 'Catkins are the flowers of hazel and willow.',
   NECTAR: 'Nectar comes from the flowers.',
   HERON: 'Herons eat small fish and newts.',
-  KINGFISHER: 'Kingfishers eat small fish, and tadpoles and newts.',
+  KINGFISHER: 'Kingfishers eat small fish and tadpoles.',
   OTTER: 'Otters eat fish and amphibians.',
   ADDER: 'Adders live on heath and rough grassland.',
   LARK: 'Skylarks nest on the ground in open grassland.',
-  MISTLETOE: 'Mistletoe grows on trees.',
+  MISTLETOE: 'Mistletoe grows on trees like willow, maple (sycamore) and ash.',
   WREN: 'Wrens hide and nest in ivy, bramble and fern.',
 };
 
@@ -138,7 +138,7 @@ export const LEVELS = [
    "BEECH"
   ],
   "par": 5,
-  "greedy": 7,
+  "greedy": 6,
   "hint": "A dead word leaves its letters in the grass. Plan for the next order."
  },
  {

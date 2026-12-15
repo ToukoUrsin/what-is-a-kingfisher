@@ -185,12 +185,12 @@ function showRequest() {
   $('#toast').classList.remove('show');
   const lvh = PUZZLE >= 0 && reqIndex === 0 ? LEVELS[PUZZLE].hint + ' ' : '';
   $('#req-count').textContent = PUZZLE >= 0 ? 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '') : $('#req-count').textContent;
-  const parLine = PUZZLE >= 0 && reqIndex === 0 ? 'The fewest any order can lose in this valley: ' + LEVELS[PUZZLE].par + '. ' : '';
+  const parLine = PUZZLE >= 0 && reqIndex === 0 ? 'Fewest possible here: ' + LEVELS[PUZZLE].par + ' words. ' : '';
   $('#req-note').textContent = lvh + parLine + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
   const next = REQUESTS.slice(reqIndex + 1).map(x => x.word);
   $('#req-next').textContent = next.length ? 'Then: ' + next.join(', ') : 'Last one.';
   $('#undo').style.display = reqIndex > 0 || moves.length > reqStartMove ? '' : 'none';
-  $('#refuse').style.display = PUZZLE >= 0 ? 'none' : '';
+
   el.classList.remove('done'); el.classList.add('show');
   updateLost();
 }
@@ -258,7 +258,7 @@ function takeTile(t) {
     if (!replaying) toast((res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.')) + (note ? ' ' + note : ''), note ? 5200 : 2200);
     updateLost();
   }
-  $('#undo').style.display = ''; $('#refuse').style.display = 'none';
+  $('#undo').style.display = '';
   if (slots.every(s => s.filled)) { if (replaying) { if (PUZZLE < 0) growTown(reqIndex); reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); } else later(900, requestDone); }
 }
 // Undo this request: reload and replay every move made before it (the game has no randomness)
@@ -294,20 +294,20 @@ function puzzleEnd() {
   if (best === null || lost < best) { try { localStorage.setItem(key, JSON.stringify(lost)); } catch (e) {} best = lost; }
   $('#req').classList.remove('show'); clearTimeout(toastT); $('#toast').classList.remove('show'); setHover(null);
   $('#p-head').textContent = lost <= lv.par ? 'The fewest possible.' : 'You lost ' + lost + '.';
-  $('#p-sub').textContent = lv.name + ': you lost ' + lost + (lost === 1 ? ' word' : ' words') + '. The fewest any order can lose here is ' + lv.par + '. Taking the word with the most letters you need loses ' + lv.greedy + '.' + (best < lost ? ' Your best: ' + best + '.' : '');
+  $('#p-sub').textContent = lv.name + ': you lost ' + lost + (lost === 1 ? ' word' : ' words') + '. The fewest any way of playing can lose here is ' + lv.par + '. Always taking the word with the most letters you need loses ' + lv.greedy + '.' + (best < lost ? ' Your best: ' + best + '.' : '');
   $('#p-next').textContent = PUZZLE + 1 < LEVELS.length ? 'Next small valley' : 'Now the whole valley';
   $('#puzzle-end').classList.add('show');
 }
 $('#p-retry').addEventListener('click', () => { location.href = location.pathname + '?small=' + (PUZZLE + 1) + keepQ(); });
 $('#p-next').addEventListener('click', () => { location.href = location.pathname + (PUZZLE + 1 < LEVELS.length ? '?small=' + (PUZZLE + 2) : '?mode=valley') + keepQ(); });
 function startPuzzles(lvl = 0) { PUZZLE = typeof lvl === 'number' ? lvl : 0; $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#hud').classList.add('show'); A.audioOn(); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
-$('#puzzles').addEventListener('click', () => startPuzzles(0));
+$('#puzzles').addEventListener('click', () => { PUZZLE = -1; startWhole(); });
 $('#end-puzzles').addEventListener('click', () => { location.href = location.pathname + '?small=1' + keepQ(); });
 function bootFromUrl() {
   const mv = (Q.get('moves') || '').split('.').filter(Boolean).map(Number);
   if (Q.has('small')) { startPuzzles(Math.max(0, (+Q.get('small') || 1) - 1)); }
   else if (Q.get('mode') === 'hard') $('#hard').click();
-  else if (Q.get('mode') === 'valley') $('#begin').click();
+  else if (Q.get('mode') === 'valley') startWhole();
   else return;
   if (mv.length) { replaying = true; for (const i of mv) { const t = tiles[i]; if (t && t.state !== 'used' && needIndex(t.letter) >= 0) takeTile(t); } replaying = false; updateLost(); }
 }
@@ -460,10 +460,11 @@ resize(); requestAnimationFrame(frame);
 
 // ---------- screens ----------
 $('#hard').addEventListener('click', () => { HARD = true; REQUESTS = [...REQ6.slice(0, 3), CELEBRITY_REQ, ...REQ6.slice(3)]; PAR = PAR_HARD; $('#begin').click(); });
-$('#begin').addEventListener('click', () => { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
+function startWhole() { A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); }
+$('#begin').addEventListener('click', () => { if (!Q.get('mode')) { startPuzzles(0); return; } A.audioOn(); $('#title').classList.remove('show'); $('#hud').classList.add('show'); startGame(); A.startMusic(WORDS.map(d => d.w), w => !!(state && state.alive.has(w))); });
 $('#again').addEventListener('click', () => { location.reload(); });
 $('#undo').addEventListener('click', undoRequest);
-$('#refuse').addEventListener('click', refuseRequest);
+
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
 $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a>: ' + WORDS.filter(d => d.src === s.id).map(d => d.w.toLowerCase()).join(', ') + '</li>').join('');
 document.documentElement.classList.add('ready');

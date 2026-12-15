@@ -1,0 +1,14 @@
+{
+ "year_dictionary": 2007,
+ "year_reports": 2009,
+ "valley_words": 31,
+ "macfarlane_list_words": 24,
+ "requests": 6,
+ "best_path_found_lost": 11,
+ "greedy_lost": 16,
+ "myopic_lost": 13,
+ "random_median_lost": 23,
+ "random_kingfisher_kept_pct": 6,
+ "children_age": 7,
+ "source": "tools/solver-output.txt (P6), src/data.js"
+}

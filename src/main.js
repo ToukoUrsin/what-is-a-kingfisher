@@ -269,12 +269,16 @@ function beginEnding() {
 const timers = [];
 function later(ms, fn) { timers.push({ at: T + ms / 1000, fn }); }
 function showEnd(alive) {
-  const lost = state.lost.map(l => l.word); const kept = WORDS.map(d => d.w).filter(w => !lost.includes(w));
+  const lost = state.lost.map(l => l.word);
+  let best = null; try { best = JSON.parse(localStorage.getItem('wiak-best') || 'null'); } catch (e) {}
+  const mine = { lost: lost.length, kf: alive };
+  if (!best || mine.lost < best.lost || (mine.lost === best.lost && mine.kf && !best.kf)) { try { localStorage.setItem('wiak-best', JSON.stringify(mine)); } catch (e) {} best = null; } const kept = WORDS.map(d => d.w).filter(w => !lost.includes(w));
   const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
   const head = alive ? 'You kept the kingfisher.' : 'The kingfisher is gone.';
   const sub = 'You lost ' + lost.length + ' of ' + WORDS.length + ' words to make the town\'s ' + REQUESTS.length + '.';
   $('#end-head').textContent = head; $('#end-sub').textContent = sub + ' The best path we have found loses ' + PAR + (alive ? '.' : ' and keeps the kingfisher.');
   $('#again').textContent = lost.length > PAR || !alive ? 'Try again: lose fewer' : 'Play again';
+  if (best) $('#end-sub').textContent += ' Your best: ' + best.lost + (best.kf ? ', kingfisher kept.' : '.');
   $('#end-words').innerHTML = WORDS.map(d => '<span class="' + (lost.includes(d.w) ? 'gone' : 'kept') + '" style="--c:' + d.col + '">' + d.w.toLowerCase() + '</span>').join(' ');
   $('#end').classList.add('show');
 }
@@ -376,6 +380,7 @@ $('#again').addEventListener('click', () => { location.reload(); });
 $('#mute').addEventListener('click', e => { const m = e.currentTarget.classList.toggle('off'); A.setMuted(m); });
 $('#src-list').innerHTML = SOURCES.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + s.text + '</a>: ' + WORDS.filter(d => d.src === s.id).map(d => d.w.toLowerCase()).join(', ') + '</li>').join('');
 document.documentElement.classList.add('ready');
+try { const b = JSON.parse(localStorage.getItem('wiak-best') || 'null'); if (b) document.querySelector('#title .fine').textContent += ' Your best so far: ' + b.lost + ' words lost' + (b.kf ? ', kingfisher kept.' : '.'); } catch (e) {}
 if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Tap a letter to see its cost. Tap it again to take it. Drag to look around.';
 
 if (DEBUG) {

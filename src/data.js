@@ -203,7 +203,7 @@ export const GUPTA = 'We are limited by how big the dictionary can be – little
 export const FIELD = {
   LARK: 'In the UK about four million skylarks have been lost since 1970 (BTO).',
   ADDER: '90% of the UK adder sites surveyed hold small populations, and on average they are declining (Gardner et al. 2019).',
-  KINGFISHER: 'Kingfishers need clean rivers full of small fish. Hard winters and polluted, badly kept rivers are what take them (RSPB).',
+  KINGFISHER: 'Kingfishers hunt fish from riverside perches. They are vulnerable to hard winters and to polluted or badly managed rivers (RSPB).',
   OTTER: 'Otters began to vanish from England in the 1950s, most likely poisoned by pesticides washing into rivers. An Environment Agency survey has since found them back in every county in England.',
 };
 // What saying no costs the town.

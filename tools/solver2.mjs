@@ -106,7 +106,7 @@ function greedy(steps, rule) {
   return { lost, path, kf: alive.has('KINGFISHER') };
 }
 const g1 = greedy(steps, 'first'), g2 = greedy(steps, 'fewest');
-console.log(JSON.stringify({ greedyFirst: g1.lost, greedyFirstKf: g1.kf, greedyFewest: g2.lost, greedyFewestKf: g2.kf, g2path: g2.path }));
+console.log(JSON.stringify({ greedyFirst: g1.lost, greedyFirstKf: g1.kf, greedyFirstPath: g1.path, greedyFewest: g2.lost, greedyFewestKf: g2.kf, greedyFewestPath: g2.path }));
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 // myopic: picks the order and the kill set that cost the fewest words right now
 function myopic(steps) { let alive = new Set(valley), spare = {}, lost = 0;

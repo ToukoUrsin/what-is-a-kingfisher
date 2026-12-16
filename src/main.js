@@ -405,13 +405,14 @@ function answer(found) {
     $('#ask').classList.add('show');
   });
   // the good path still costs something: the child asks about one more word you spent
-  const SECOND = ['BLUEBELL', 'HERON', 'OTTER', 'LARK', 'ADDER', 'MAGPIE', 'WREN', 'CYGNET', 'NEWT', 'BEECH', 'SYCAMORE', 'HAZEL', 'WILLOW', 'ASH', 'COWSLIP', 'VIOLET', 'HEATHER', 'DANDELION', 'BUTTERCUP', 'CLOVER', 'FERN', 'IVY', 'MISTLETOE', 'BLACKBERRY', 'CONKER', 'ACORN', 'CATKIN', 'MINNOW', 'PASTURE', 'NECTAR'];
+  const SECOND = ['BLUEBELL', 'HERON', 'OTTER', 'LARK', 'ADDER', 'WREN', 'CYGNET', 'NEWT', 'COWSLIP', 'VIOLET', 'HEATHER', 'DANDELION', 'BUTTERCUP', 'CLOVER', 'FERN', 'MINNOW', 'BLACKBERRY'];
+  const MASS = ['HEATHER', 'CLOVER', 'IVY', 'PASTURE', 'MISTLETOE', 'NECTAR', 'FERN'];
   const second = alive ? SECOND.map(w => lostLog.find(l => l.word === w)).find(Boolean) : null;
   let endAt = 9200;
   if (second) {
     endAt = 16800; const so = wordObjs[second.word]; const sx = so.def.x, sz = so.def.z; const lc = second.word.toLowerCase();
-    later(7000, () => { $('#ask').classList.remove('show'); CAM.wantTarget.set(sx, heightAt(sx, sz) + 0.8, sz + 0.4); CAM.wantDist = endDist = 7; CAM.wantPitch = 0.42; CAM.wantYaw = 0.2; });
-    later(7600, () => { $('#ask-q').textContent = 'And what is ' + (/^[AEIOU]/.test(second.word) ? 'an ' : 'a ') + lc + '?'; $('#ask-sub').textContent = ''; $('#ask').classList.add('show'); });
+    later(7000, () => { $('#ask').classList.remove('show'); CAM.wantTarget.set(sx, heightAt(sx, sz) + 0.5, sz); CAM.wantDist = endDist = 9; CAM.wantPitch = 0.75; CAM.wantYaw = 0.2; });
+    later(7600, () => { $('#ask-q').textContent = 'And what is ' + (MASS.includes(second.word) ? '' : /^[AEIOU]/.test(second.word) ? 'an ' : 'a ') + lc + '?'; $('#ask-sub').textContent = ''; $('#ask').classList.add('show'); });
     later(10600, () => { $('#ask-q').textContent = 'There was one here.'; $('#ask-sub').textContent = second.starved ? 'It starved when ' + second.by + ' died for the ' + REQUESTS[second.request].word + '.' : 'You took its ' + second.letter + ' for the ' + REQUESTS[second.request].word + '.'; });
   }
   later(endAt, () => { $('#ask').classList.remove('show'); $('#ask').style.display = 'none'; showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.1; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });

@@ -220,6 +220,14 @@ function buildTown() {
       const cone = new THREE.Mesh(new THREE.ConeGeometry(r, hgt, 7), mat(c.getStyle(), { flatShading: true, roughness: 0.9 })); cone.position.y = 0.2 + k * 0.36 + hgt / 2; cone.rotation.y = k * 0.45; tr.add(cone);
       const skirt = new THREE.Mesh(new THREE.ConeGeometry(r * 1.02, 0.06, 7, 1, true), mat(c.clone().offsetHSL(0, 0, -0.06).getStyle(), { flatShading: true, side: THREE.DoubleSide })); skirt.position.y = 0.2 + k * 0.36 + 0.03; skirt.rotation.y = k * 0.45; tr.add(skirt); } });
   mergeTown(firs, 0.9); t.add(firs);
+  // sit every building and tree on the hill: at the ground under its middle, with a stone plinth down to the lowest corner
+  const h0 = heightAt(TOWN.x, TOWN.z), bb = new THREE.Box3(), plinthMat = mat('#a39a88', { flatShading: true });
+  const ground = (o, plinth) => { t.updateMatrixWorld(true); bb.setFromObject(o); if (bb.isEmpty()) return;
+    const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, hc = heightAt(TOWN.x + cx, TOWN.z + cz) - h0; let lo = hc;
+    for (const x of [bb.min.x, bb.max.x]) for (const z of [bb.min.z, bb.max.z]) lo = Math.min(lo, heightAt(TOWN.x + x, TOWN.z + z) - h0);
+    o.position.y += hc;
+    if (plinth && hc - lo > 0.03) { const ph = hc - lo + 0.12; const p = new THREE.Mesh(new THREE.BoxGeometry((bb.max.x - bb.min.x) * 0.92, ph, (bb.max.z - bb.min.z) * 0.92), plinthMat); p.position.set(cx, hc - ph / 2 + 0.04, cz); t.add(p); } };
+  for (const o of [...t.children]) { if (o === firs) firs.children.forEach(c => ground(c, false)); else ground(o, true); }
   t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return t;
 }

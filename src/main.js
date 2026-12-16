@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import { buildWorld, setupLight, heightAt, WATER_Y, TOWN, buildGrowth } from './world.js';
 import { buildCreature } from './creatures.js';
 import { FIELD, REFUSE } from './data.js';
-import { WORDS, REQUESTS as REQ6, NEEDS_WHY, SOURCES, PAR as PAR6, CELEBRITY_REQ, PAR_HARD, LEVELS, EXTRA_REQ, GUPTA } from './data.js';
+import { WORDS, REQUESTS as REQ6, NEEDS_WHY, SOURCES, PAR as PAR6, CELEBRITY_REQ, PAR_HARD, LEVELS, EXTRA_REQ, GUPTA, BEST_CUM, BEST_CUM_HARD } from './data.js';
 let PUZZLE = -1; // index into LEVELS when playing a small valley
 let HARD = false; let REQUESTS = REQ6; let PAR = PAR6;
 import { NEEDS, newState, wouldDie, take, letterCount } from './rules.js';
@@ -222,7 +222,7 @@ function showRequest(keepStart = false) {
   const lvh = PUZZLE >= 0 && reqIndex === 0 ? LEVELS[PUZZLE].hint + ' ' : '';
   $('#req-count').textContent = PUZZLE >= 0 ? (PHONE ? (PUZZLE + 1) + '/' + LEVELS.length + ' ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + '/' + REQUESTS.length : '') : 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '')) : $('#req-count').textContent;
   const parLine = PUZZLE >= 0 && reqIndex === 0 ? 'Fewest possible here: ' + LEVELS[PUZZLE].par + ' words. ' : '';
-  $('#req-note').textContent = lvh + parLine + (r.passed ? r.passed.who + ' goes without. ' : '') + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
+  $('#req-note').textContent = lvh + parLine + (r.passed ? 'No ' + r.passed.word + ': ' + r.passed.who.replace(/^The/, 'the') + (/s$/.test(r.passed.who) ? ' go' : ' goes') + ' without. ' : '') + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
   const next = REQUESTS.slice(reqIndex + 1).map(x => x.alt ? x.word + ' or ' + x.alt.word : x.word);
   $('#req-next').textContent = next.length ? 'Then: ' + next.join(', ') : 'Last one.';
   $('#undo').style.display = reqIndex > 0 || moves.length > reqStartMove ? '' : 'none';
@@ -235,6 +235,9 @@ function needIndex(ch) { return slots.findIndex(s => s.ch === ch && !s.filled); 
 function updateLost() {
   const n = state.lost.length;
   $('#lost-n').textContent = n === 0 ? 'Nothing lost yet' : n === 1 ? '1 word lost' : n + ' words lost';
+  // a benchmark, not advice: what the best path we found had lost after the same number of orders
+  const cum = PUZZLE >= 0 ? null : HARD ? BEST_CUM_HARD : BEST_CUM; const done = reqIndex + (slots.length && slots.every(s => s.filled) ? 1 : 0);
+  $('#lost-best').textContent = cum && done > 0 ? 'Best path found: ' + cum[Math.min(done, cum.length) - 1] + ' after ' + done + (done === 1 ? ' order' : ' orders') : '';
   const ls = state.lost; $('#lost-list').innerHTML = ls.map(l => '<span style="--c:' + wordObjs[l.word].def.col + '">' + l.word + '</span>').join('');
 }
 function preview(t) {
@@ -336,7 +339,7 @@ function flyToSlot(t, slot) {
 }
 function requestDone() {
   const r = REQUESTS[reqIndex];
-  $('#req').classList.add('done'); A.done(); if (PUZZLE < 0) growTown(reqIndex);
+  $('#req').classList.add('done'); A.done(); if (PUZZLE < 0) growTown(reqIndex); updateLost();
   const cost = state.lost.length - reqStartLost;
   toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest it could.') + (state.lost.slice(reqStartLost).some(l => l.word === 'KINGFISHER') ? ' One of them was the kingfisher.' : ''), 3600);
   if (!replaying) try { history.replaceState(null, '', location.pathname + '?' + modeParams() + '&moves=' + moves.join('.') + keepQ()); } catch (e) {}

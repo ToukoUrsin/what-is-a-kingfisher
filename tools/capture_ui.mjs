@@ -27,11 +27,11 @@ let f = 0; const dt = 1000 / 24;
 async function frame(n = 1) { for (let i = 0; i < n; i++) { await p.evaluate(dt => window.__step(1, dt), dt); await p.screenshot({ path: OUT + '/f' + String(++f).padStart(4, '0') + '.png', timeout: 120000 }); } }
 let cur = { x: 760, y: 420 }; await p.mouse.move(cur.x, cur.y);
 async function glide(x, y, frames) { const x0 = cur.x, y0 = cur.y; for (let i = 1; i <= frames; i++) { const u = i / frames, e = u * u * (3 - 2 * u); cur = { x: x0 + (x - x0) * e, y: y0 + (y - y0) * e - Math.sin(u * Math.PI) * 14 }; await p.mouse.move(cur.x, cur.y); await frame(); } cur = { x, y }; }
-await p.evaluate(() => { for (const s of ['#undo', '#hint', '#mute']) { const e = document.querySelector(s); if (e) e.style.visibility = 'hidden'; } });
+await p.evaluate(() => { for (const s of ['#undo', '#hint', '#mute', '#lost', '#req-note', '#req-next']) { const e = document.querySelector(s); if (e) e.style.visibility = 'hidden'; } });
 await frame(14);
 const bx = await p.evaluate(() => { const r = document.querySelector('#choice-1').getBoundingClientRect(); return { x: r.left + r.width * 0.55, y: r.top + r.height / 2 }; });
-await glide(bx.x, bx.y, 22); await frame(10);
-await p.mouse.down(); await p.mouse.up(); await frame(30);            // CELEBRITY chosen: slots appear, loose letters fly in
+await glide(bx.x, bx.y, 22); await frame(40);
+await p.mouse.down(); await p.mouse.up(); await frame(30); console.log('part a ends at frame', f);            // CELEBRITY chosen: slots appear, loose letters fly in
 const info = await p.evaluate(() => window.__game.tilesInfo()); const need = await p.evaluate(() => window.__game.needed());
 const t = info.find(x => x.state === 'alive' && x.word === 'BUTTERCUP' && need.includes(x.letter));
 console.log('need', need.join(''), 'take', t && t.word + t.letter);

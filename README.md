@@ -22,4 +22,4 @@ Harder valley (seven requests with CELEBRITY): the best path found loses 12 and 
 - Simplified: the dependency web (a word dies when everything it needs is dead), the valley layout, the models.
 - Limits: desktop browsers first; phones work with tap-to-preview and drag-to-pan.
 
-Built by Touko Ursin with AI agents (Claude).
+Built by AI agents (Claude) run by Touko Ursin.

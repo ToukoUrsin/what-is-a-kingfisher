@@ -546,7 +546,7 @@ if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Tap a let
 if (DEBUG) {
   window.__perf = (n = 30) => { const gl = renderer.getContext(); gl.finish(); const ts = []; const t0 = performance.now(); for (let i = 0; i < n; i++) { const a = performance.now(); renderer.render(scene, camera); gl.finish(); ts.push(Math.round(performance.now() - a)); } return { ts: ts.join(','), err: gl.getError(), progs: renderer.info.programs.length, msPerFrame: (performance.now() - t0) / n, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, w: renderer.domElement.width, h: renderer.domElement.height }; };
   window.__game = {
-    cam: CAM,
+    cam: CAM, scene, THREE, camera,
     screenOf(word, i) { const t = wordObjs[word].tiles[i]; const v = new THREE.Vector3(); t.mesh.getWorldPosition(v); v.project(camera); return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight }; },
     pickAt(x, y) { const t = pick(x, y); return t ? t.word + ':' + t.i : null; },
     tilesInfo() { return tiles.map(t => ({ word: t.word, i: t.i, letter: t.letter, state: t.state })); },

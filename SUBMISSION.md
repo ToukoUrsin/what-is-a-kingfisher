@@ -28,3 +28,5 @@ Mouse or touch (tap a letter to see its cost, tap again to take it). Loose lette
 - Two requests offer a choice of two asks; you make one and the other goes without. The best path we have found loses 9 words and keeps the kingfisher (a search over every minimal way to pay each request and every choice, keeping the best 600 positions; not a proof). A player who always takes from the word with the most useful letters and makes the first ask each time loses 15, the kingfisher first.
 
 Made for Jam for the Planet IV, theme: Everything has a cost.
+
+Built by AI agents (Claude) run by Touko Ursin. The trailer narration is a synthetic voice (Kokoro, an open text-to-speech model); the music and sound effects are made in code.

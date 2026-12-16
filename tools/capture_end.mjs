@@ -11,6 +11,7 @@ const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } }))
 await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1&mode=valley'); await p.waitForTimeout(2500); await p.evaluate(() => window.__step(20, 50));
 const plan = [["BLUEBELL","COWSLIP","KINGFISHER"],["MISTLETOE","DANDELION"],["ACORN","BLACKBERRY"],["SYCAMORE","CLOVER"],["HEATHER","PASTURE","ADDER","LARK","MINNOW"],["BUTTERCUP"]];
 for (const give of plan) {
+  for (let k = 0; k < 40; k++) { const ch = await p.evaluate(() => { const c = document.querySelector('#choice'); return !!c && c.style.display !== 'none' && c.children.length > 0; }); if (ch) { await p.click('#choice-0'); await p.evaluate(() => window.__step(4, 50)); break; } if ((await p.evaluate(() => window.__game.needed().length))) break; await p.evaluate(() => window.__step(5, 50)); }
   for (let g = 0; g < 30; g++) {
     const need = await p.evaluate(() => window.__game.needed()); if (!need.length) break;
     const info = await p.evaluate(() => window.__game.tilesInfo()); const lost = await p.evaluate(() => window.__game.lost);

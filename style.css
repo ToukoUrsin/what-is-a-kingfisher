@@ -5,7 +5,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #e9e2cf; col
 section { position: fixed; inset: 0; display: none; pointer-events: none; }
 section.show { display: flex; }
 .card { pointer-events: auto; margin: auto; max-width: 560px; background: rgba(247,241,227,0.94); padding: 34px 38px; border-radius: 6px; box-shadow: 0 10px 40px rgba(40,30,10,0.18); text-align: center; }
-#title { background: linear-gradient(180deg, rgba(233,226,207,0.15), rgba(233,226,207,0.55)); }
+#title { background: linear-gradient(180deg, rgba(233,226,207,0.15), rgba(233,226,207,0.55)); overflow: auto; }
+#title .card { max-height: 96vh; overflow: auto; }
+@media (max-height: 520px) { #title .card { padding: 16px 22px; } #title .card .fact { font-size: 13px; } }
 .kicker { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
 h1 { font-size: 44px; font-weight: 600; margin: 0 0 18px; letter-spacing: -0.01em; }
 .lede { font-size: 19px; line-height: 1.45; margin: 0 0 12px; }

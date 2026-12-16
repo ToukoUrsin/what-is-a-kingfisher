@@ -2,7 +2,7 @@
 
 **In 2007 the Oxford Junior Dictionary, a dictionary for children of about seven, dropped words like acorn, bluebell, heron, kingfisher and otter. It added blog, broadband, chatroom and voice-mail.**
 
-Why it matters: in a 2002 study in Science, children up to age eight could identify nearly 80% of Pokémon species but only about half of common wildlife types (Balmford et al.). "People care about what they know," Balmford wrote; this game bets on the same thing.
+Why it matters: in a 2002 study in Science, children up to age eight could identify nearly 80% of Pokémon species but only about half of common wildlife types (Balmford et al.). "People care about what they know," Balmford said (as The Escapist reported); this game bets on the same thing.
 
 This game is a valley made of the nature words reported dropped. Every plant and animal stands in the grass as its own name: BLUEBELL is eight tiles with bluebells nodding over them, KINGFISHER waits on a branch over the river.
 
@@ -13,7 +13,7 @@ The town on the hill wants the words that were added. The only letters are in th
 - Hover a letter to see what it costs: red threads run to every word that would die with it. Click to take it. You see every order the town will make, and you can undo the current one.
 - Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay behind, loose, and fly into this order or later ones by themselves.
 - The valley depends on itself. Take the minnow and the newt, and the kingfisher, the otter and the heron starve. Take the heather and the pasture, and the adder has nowhere to live.
-- Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there. Then they ask about one thing you spent.
+- Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there. If it is, they ask about one thing you did spend.
 
 You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by brute force (tools/levels-brute.mjs tries every set of words you could kill before every order, more than the game even allows, and finds no way to lose fewer), and always taking the word with the most letters you need loses more. Then the whole valley (short on time? "Skip to the whole valley" on the title card goes straight there and reaches the ending in a few minutes). Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
 
@@ -23,10 +23,10 @@ Mouse or touch (tap a letter to see its cost, tap again to take it). Loose lette
 - 24 of the valley's words are the ones Robert Macfarlane lists as dropped from the 2007 Oxford Junior Dictionary; the other 7 (blackberry, sycamore, violet, clover, magpie, minnow, wren) were reported gone in later coverage (Christian Science Monitor 2009; Pratham Books; Gizmodo 2015; CBC, which names wren). The town's words were reported added. Oxford University Press said it chose the words partly by how often young children would use them (Pratham Books).
 - Why words had to go: "We are limited by how big the dictionary can be – little hands must be able to handle it" (Vineeta Gupta, head of children's dictionaries at Oxford University Press, to the Daily Telegraph, as quoted by the Christian Science Monitor in 2009). Every word in costs a word out. That is the rule this game runs on.
 - The best-known answer to the cull is Robert Macfarlane and Jackie Morris's book The Lost Words (2017), a book of spell-poems and paintings for the dropped names. This game answers differently: it turns the dictionary's own trade (a word in costs a word out) into the rule you play by, and makes the words depend on one another.
-- What does take them is real: kingfishers go with hard winters and polluted, badly kept rivers (RSPB); about four million skylarks have been lost in the UK since 1970 (BTO); most UK adder populations are small and shrinking (Gardner et al. 2019). When those words die in the game, the game says so.
+- What does take them is real: kingfishers go with hard winters and polluted, badly kept rivers (RSPB); about four million skylarks have been lost in the UK since 1970 (BTO); 90% of the UK adder sites surveyed hold small populations, on average declining (Gardner et al. 2019). When those words die in the game, the game says so.
 - A dictionary can't kill a kingfisher. The game turns Macfarlane's worry (children losing the names, and with them the noticing) into a valley where the cost is literal.
 - Who depends on whom is a simplified game rule drawn from real ecology (catkins are hazel and willow flowers; kingfishers eat small fish and tadpoles, so here they live off the minnow and the newt's young; otters and herons eat fish and newts).
-- Two requests offer a choice of two asks; you make one and the other goes without. The best path we have found loses 9 words and keeps the kingfisher (a search over every minimal way to pay each request and every choice, keeping the best 600 positions; not a proof). A player who always takes from the word with the most useful letters and makes the first ask each time loses 15, the kingfisher first.
+- Two requests offer a choice of two asks; you make one and the other goes without. The best path we have found loses 9 words and keeps the kingfisher (a search over every minimal way to pay each request and every choice, keeping the best 600 positions; not a proof). A player who always takes from the word with the most useful letters and makes the first ask each time can lose 15 (in our solver, which breaks ties in list order, the kingfisher goes first).
 
 Made for Jam for the Planet IV, theme: Everything has a cost.
 

@@ -202,7 +202,7 @@ export const GUPTA = 'We are limited by how big the dictionary can be – little
 // Real field notes, shown when a word dies (sources in SOURCES).
 export const FIELD = {
   LARK: 'In the UK about four million skylarks have been lost since 1970 (BTO).',
-  ADDER: 'Most UK adder populations are now small and shrinking (Gardner et al. 2019).',
+  ADDER: '90% of the UK adder sites surveyed hold small populations, and on average they are declining (Gardner et al. 2019).',
   KINGFISHER: 'Kingfishers need clean rivers full of small fish. Hard winters and polluted, badly kept rivers are what take them (RSPB).',
   OTTER: 'Otters nearly vanished from England after pesticides washed into their rivers from the 1950s; they have since come back to rivers across the country (Environment Agency).',
 };

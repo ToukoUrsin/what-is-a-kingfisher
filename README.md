@@ -18,7 +18,7 @@ Harder valley (seven requests with CELEBRITY): the best path found loses 12 and 
 - `src/world.js`: the valley (height field, river, pond, town, light). `src/creatures.js`: a small model for every word, merged into one draw call each. `src/main.js`: tiles (one instanced mesh with a letter atlas), input, requests, the ending. `src/audio.js`: all sound made in code with WebAudio.
 
 ## What is real, what is simplified
-- Real: the dropped and added word lists (sources in `src/data.js` and in the game's end screen).
+- Real: the dropped and added word lists (every source with its exact words in `SOURCES.md`; also in `src/data.js` and the game's end screen).
 - Simplified: the dependency web (a word dies when everything it needs is dead), the valley layout, the models.
 - Limits: desktop browsers first; phones work with tap-to-preview and drag-to-pan.
 

@@ -20,7 +20,7 @@ You start with **five small valleys** that teach the rules: in each one the fewe
 Mouse or touch (tap a letter to see its cost, tap again to take it). Loose letters fly into the order by themselves, so every click is a choice of which word to spend. Drag to turn the valley (on a phone, drag to move it). Sound on.
 
 ## What is real
-- 24 of the valley's words are the ones Robert Macfarlane lists as dropped from the 2007 Oxford Junior Dictionary; the other 7 (blackberry, sycamore, violet, clover, magpie, minnow, wren) were reported gone in later coverage (Christian Science Monitor 2009; Pratham Books; Gizmodo 2015; CBC, which names wren). The town's words were reported added. Oxford University Press said its junior dictionary follows the words children use most; the dropped words are still in its larger dictionaries.
+- 24 of the valley's words are the ones Robert Macfarlane lists as dropped from the 2007 Oxford Junior Dictionary; the other 7 (blackberry, sycamore, violet, clover, magpie, minnow, wren) were reported gone in later coverage (Christian Science Monitor 2009; Pratham Books; Gizmodo 2015; CBC, which names wren). The town's words were reported added. Oxford University Press said its junior dictionary follows the words children use most.
 - Why words had to go: "We are limited by how big the dictionary can be – little hands must be able to handle it" (Vineeta Gupta, head of children's dictionaries at Oxford University Press, to the Daily Telegraph in December 2008, as quoted by the Christian Science Monitor in 2009). Every word in costs a word out. That is the rule this game runs on.
 - The best-known answer to the cull is Robert Macfarlane and Jackie Morris's book The Lost Words (2017), a book of spell-poems and paintings for the dropped names. This game answers differently: it turns the dictionary's own trade (a word in costs a word out) into the rule you play by, and makes the words depend on one another.
 - What does take them is real: kingfishers go with hard winters and polluted, badly kept rivers (RSPB); about four million skylarks have been lost in the UK since 1970 (BTO); most UK adder populations are small and shrinking (Gardner et al. 2019). When those words die in the game, the game says so.
@@ -32,7 +32,7 @@ Made for Jam for the Planet IV, theme: Everything has a cost.
 
 Built by AI agents (Claude) run by Touko Ursin. The trailer has no narration: its words are captions. The music and sound effects are made in code.
 
-## Sources
+## Sources (exact quotes in SOURCES.md in the repository)
 - Robert Macfarlane, "Saving the natural word" (the 24 dropped words and the words added): https://www.adventure-journal.com/saving-the-natural-word/
 - Christian Science Monitor, 9 Feb 2009 (blackberry and BlackBerry; Vineeta Gupta's "little hands" quote from the Daily Telegraph): https://www.csmonitor.com/Environment/Bright-Green/2009/0209/oxford-junior-dictionary-dropping-nature-words
 - CBC As It Happens on The Lost Words (names wren among the dropped words): https://www.cbc.ca/radio/asithappens/as-it-happens-friday-edition-1.4889158/the-lost-words-book-gives-new-life-to-nature-terms-cut-from-oxford-junior-dictionary-1.4889465

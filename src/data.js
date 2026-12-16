@@ -11,6 +11,7 @@ export const SOURCES = [
     quote: 'the 2007 edition, which omitted words related to nature such as acorn, bluebell, kingfisher and wren' },
   { id: 'pratham', text: 'Pratham Books', url: 'https://prathambooks.org/nature-words-dropped-from-oxford-junior/', quote: 'heron, magpie, otter, acorn, clover, ivy, sycamore, willow and blackberry' },
   { id: 'bto', text: 'BTO, skylark: about four million lost since 1970', url: 'https://www.bto.org/our-science/projects/birdtrends' },
+  { id: 'rspb', text: 'RSPB, kingfisher: threats', url: 'https://www.rspb.org.uk/birds-and-wildlife/kingfisher' },
   { id: 'adder', text: 'Gardner et al. 2019, "Make the Adder Count", Herpetological Journal', url: 'https://reading-9.eprints-hosting.org/82357/1/MTAC.pdf' },
   { id: 'pokemon', text: 'Balmford et al. 2002, "Why conservationists should heed Pokémon", Science 295:2367', url: 'https://doi.org/10.1126/science.295.5564.2367b' },
   { id: 'gizmodo', text: 'Gizmodo, 2015', url: 'https://gizmodo.com/removal-of-nature-words-from-childrens-dictionary-spark-1679420156', quote: 'blackberries, buttercup, minnows, and acorns' },
@@ -201,7 +202,7 @@ export const GUPTA = 'We are limited by how big the dictionary can be – little
 export const FIELD = {
   LARK: 'In the UK about four million skylarks have been lost since 1970 (BTO).',
   ADDER: 'Most UK adder populations are now small and shrinking (Gardner et al. 2019).',
-  KINGFISHER: 'Kingfishers need clean rivers full of small fish.',
+  KINGFISHER: 'Kingfishers need clean rivers full of small fish. Hard winters and polluted, badly kept rivers are what take them (RSPB).',
   OTTER: 'Otters nearly vanished from England by the 1970s and came back after the pesticides that poisoned them were banned (Environment Agency).',
 };
 // What saying no costs the town.

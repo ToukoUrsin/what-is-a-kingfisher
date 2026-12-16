@@ -4,7 +4,7 @@
 
 Why it matters: in 2002, British eight-year-olds could name nearly 80% of Pokémon types but only about half of common wildlife types (Balmford et al., Science). The authors argued that people care more for what they know; this game bets on the same thing.
 
-This game is a valley made of the words it dropped. Every plant and animal stands in the grass as its own name: BLUEBELL is eight tiles with bluebells nodding over them, KINGFISHER waits on a branch over the river.
+This game is a valley made of the nature words reported dropped. Every plant and animal stands in the grass as its own name: BLUEBELL is eight tiles with bluebells nodding over them, KINGFISHER waits on a branch over the river.
 
 The town on the hill wants the words that were added. The only letters are in the valley.
 
@@ -13,7 +13,6 @@ The town on the hill wants the words that were added. The only letters are in th
 - Hover a letter to see what it costs: red threads run to every word that would die with it. Click to take it. You see every order the town will make, and you can undo the current one.
 - Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay behind, loose, and fly into this order or later ones by themselves.
 - The valley depends on itself. Take the minnow and the newt, and the kingfisher, the otter and the heron starve. Take the heather and the pasture, and the adder has nowhere to live.
-- Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
 - Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there. Then they ask about one thing you spent.
 
 You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by brute force (tools/levels-brute.mjs tries every set of words you could kill before every order, more than the game even allows, and finds no way to lose fewer), and always taking the word with the most letters you need loses more. Then the whole valley (short on time? "Skip to the whole valley" on the title card goes straight there and reaches the ending in a few minutes). Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).

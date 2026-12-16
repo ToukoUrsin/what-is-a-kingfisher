@@ -18,6 +18,12 @@ await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&sti
 await p.waitForTimeout(2000); await p.evaluate(() => window.__step(20, 50));
 await p.click(TAG.startsWith('hard') ? '#hard' : TAG.startsWith('small') ? '#begin' : '#puzzles'); await p.evaluate(() => window.__step(40, 50));
 const step = (n = 10) => p.evaluate(n => window.__step(n, 50), n);
+// on a narrow screen, drag the valley (a real pointer drag, as a thumb would) until the tile is in view
+async function panTo(w, i) { for (let k = 0; k < 6; k++) { const s = await p.evaluate(([w, i]) => window.__game.screenOf(w, i), [w, i]); const W = p.viewportSize().width, H = p.viewportSize().height;
+  if (W > 640 || (s.x > 30 && s.x < W - 30 && s.y > 170 && s.y < H - 90)) return s;
+  const cx = W / 2, cy = H * 0.55; const dx = Math.max(-W * 0.4, Math.min(W * 0.4, cx - s.x)), dy = Math.max(-H * 0.3, Math.min(H * 0.3, cy - s.y));
+  await p.mouse.move(cx, cy); await p.mouse.down(); for (let j = 1; j <= 6; j++) { await p.mouse.move(cx + dx * j / 6, cy + dy * j / 6); await step(1); } await p.mouse.up(); await step(25); }
+  return p.evaluate(([w, i]) => window.__game.screenOf(w, i), [w, i]); }
 let shots = 0;
 async function shot(name) { await p.screenshot({ path: OUT + '/' + TAG + '-' + String(++shots).padStart(2, '0') + '-' + name + '.png', timeout: 120000 }).catch(e => log.push('SHOT FAIL ' + name)); }
 for (let r = 0; r < PLAN.length; r++) {
@@ -34,7 +40,7 @@ for (let r = 0; r < PLAN.length; r++) {
     if (!t) { const lost = await p.evaluate(() => window.__game.lost); t = info.find(x => x.state === 'alive' && x.letter === ch && give.includes(x.word) && !lost.includes(x.word)); }
     if (!t) { log.push('r' + r + ' no tile for ' + ch + ' plan ' + give.join(',')); t = info.find(x => x.state === 'alive' && x.letter === ch); }
     if (!t) { log.push('STUCK ' + ch); break; }
-    const s = await p.evaluate(([w, i]) => window.__game.screenOf(w, i), [t.word, t.i]);
+    const s = await panTo(t.word, t.i);
     await p.mouse.move(s.x, s.y, { steps: 3 }); await step(4);
     if (guard === 1) await shot('r' + (r + 1) + '-hover-' + t.word + '-' + t.letter);
     const tip = await p.evaluate(() => document.querySelector('#tip').innerText);
@@ -49,6 +55,7 @@ for (let r = 0; r < PLAN.length; r++) {
   await step(60);
   log.push('after r' + r + ' lost=' + (await p.evaluate(() => window.__game.lost)).join(','));
 }
+if (TAG === 'walk-best') { const y0 = await p.evaluate(() => window.__game.cam.yaw); await p.mouse.move(700, 560); await p.mouse.down(); for (let k = 1; k <= 8; k++) { await p.mouse.move(700 - k * 30, 560); await step(2); } await p.mouse.up(); await step(30); const y1 = await p.evaluate(() => window.__game.cam.yaw); log.push('DRAG yaw ' + y0.toFixed(3) + ' -> ' + y1.toFixed(3)); await shot('drag-turned'); }
 if (!TAG.startsWith('small')) {
 await step(60); await shot('ask');
 const kfAlive = await p.evaluate(() => window.__game.state.alive.has('KINGFISHER'));

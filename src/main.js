@@ -366,7 +366,7 @@ function requestDone() {
   const r = REQUESTS[reqIndex];
   $('#req').classList.add('done'); A.done(); if (PUZZLE < 0) growTown(reqIndex); updateLost();
   const cost = state.lost.length - reqStartLost;
-  toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : cost === 0 ? '.' : ', the fewest this order could cost.') + (state.lost.slice(reqStartLost).some(l => l.word === 'KINGFISHER') ? ' One of them was the kingfisher.' : ''), 3600);
+  toast(r.done + ' It cost ' + (cost === 1 ? '1 word' : cost + ' words') + (reqFewest === Infinity ? '.' : cost > reqFewest ? '. It could have cost ' + reqFewest + '.' : '.') + (state.lost.slice(reqStartLost).some(l => l.word === 'KINGFISHER') ? ' One of them was the kingfisher.' : ''), 3600);
   if (!replaying) try { history.replaceState(null, '', location.pathname + '?' + modeParams() + '&moves=' + moves.join('.') + keepQ()); } catch (e) {}
   busy = true;
   later(3600, () => { busy = false; reqIndex++; if (reqIndex < REQUESTS.length) showRequest(); else if (PUZZLE >= 0) puzzleEnd(); else beginEnding(); });

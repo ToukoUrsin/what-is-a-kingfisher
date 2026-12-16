@@ -28,7 +28,7 @@ async function frame(n = 1) { for (let i = 0; i < n; i++) { await p.evaluate(dt 
 let cur = { x: 900, y: 600 }; await p.mouse.move(cur.x, cur.y);
 async function glide(x, y, frames) { const x0 = cur.x, y0 = cur.y; for (let i = 1; i <= frames; i++) { const u = i / frames, e = u * u * (3 - 2 * u); cur = { x: x0 + (x - x0) * e + Math.sin(u * Math.PI) * 18, y: y0 + (y - y0) * e - Math.sin(u * Math.PI) * 10 }; await p.mouse.move(cur.x, cur.y); await frame(); } cur = { x, y }; }
 const pos = async (w, i) => p.evaluate(([w, i]) => window.__game.screenOf(w, i), [w, i]);
-await p.evaluate(() => { const e = document.querySelector('#lost-best'); if (e) e.style.visibility = 'hidden'; });
+await p.evaluate(() => { for (const s of ['#lost-best', '#undo', '#hint']) { const e = document.querySelector(s); if (e) e.style.visibility = 'hidden'; } });
 await frame(18);
 const m = await pos('MINNOW', 4); await glide(m.x, m.y, 26); await p.mouse.move(m.x + 1, m.y); await frame(60);           // the tooltip: MINNOW dies, KINGFISHER starves
 await p.mouse.down(); await p.mouse.up(); await frame(84);                                 // it happens

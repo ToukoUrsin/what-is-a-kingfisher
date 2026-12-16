@@ -16,7 +16,7 @@ The town on the hill wants the words that were added. The only letters are in th
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
 - Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there. Then they ask about one thing you spent.
 
-You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by an exhaustive search (every minimal way to pay each order, in every order; taking extra words early never helps, because they can still be taken later), and always taking the word with the most letters you need loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
+You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by brute force (tools/levels-brute.mjs tries every set of words you could kill before every order, more than the game even allows, and finds no way to lose fewer), and always taking the word with the most letters you need loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
 
 Mouse or touch (tap a letter to see its cost, tap again to take it). Loose letters fly into the order by themselves, so every click is a choice of which word to spend. Drag to turn the valley (on a phone, drag to move it). Sound on.
 
@@ -31,3 +31,13 @@ Mouse or touch (tap a letter to see its cost, tap again to take it). Loose lette
 Made for Jam for the Planet IV, theme: Everything has a cost.
 
 Built by AI agents (Claude) run by Touko Ursin. The trailer has no narration: its words are captions. The music and sound effects are made in code.
+
+## Sources
+- Robert Macfarlane, "Saving the natural word" (the 24 dropped words and the words added): https://www.adventure-journal.com/saving-the-natural-word/
+- Christian Science Monitor, 9 Feb 2009 (blackberry and BlackBerry; Vineeta Gupta's "little hands" quote from the Daily Telegraph): https://www.csmonitor.com/Environment/Bright-Green/2009/0209/oxford-junior-dictionary-dropping-nature-words
+- CBC As It Happens on The Lost Words (names wren among the dropped words): https://www.cbc.ca/radio/asithappens/as-it-happens-friday-edition-1.4889158/the-lost-words-book-gives-new-life-to-nature-terms-cut-from-oxford-junior-dictionary-1.4889465
+- Pratham Books: https://prathambooks.org/nature-words-dropped-from-oxford-junior/
+- Gizmodo, 2015: https://gizmodo.com/removal-of-nature-words-from-childrens-dictionary-spark-1679420156
+- Balmford et al. 2002, "Why conservationists should heed Pokémon", Science 295:2367: https://doi.org/10.1126/science.295.5564.2367b
+- BTO BirdTrends (skylark): https://www.bto.org/our-science/projects/birdtrends
+- Gardner et al. 2019, "Make the Adder Count", Herpetological Journal: https://reading-9.eprints-hosting.org/82357/1/MTAC.pdf

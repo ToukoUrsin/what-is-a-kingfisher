@@ -1,6 +1,6 @@
 // main.js — the game: scene, words as tiles, taking letters, the town's requests, the ending.
 import * as THREE from '../vendor/three.module.js';
-import { buildWorld, setupLight, heightAt, WATER_Y, TOWN, buildGrowth } from './world.js';
+import { buildWorld, setupLight, heightAt, WATER_Y, TOWN, buildGrowth, RIVER } from './world.js';
 import { buildCreature } from './creatures.js';
 import { FIELD, REFUSE } from './data.js';
 import { WORDS, REQUESTS as REQ6, NEEDS_WHY, SOURCES, PAR as PAR6, CELEBRITY_REQ, PAR_HARD, LEVELS, EXTRA_REQ, GUPTA, BEST_CUM, BEST_CUM_HARD } from './data.js';
@@ -120,8 +120,17 @@ function buildWords() {
       m.userData.tile = t; ts.push(t); tiles.push(t);
     }
     const cr = buildCreature(def.w, def.kind, wi * 13 + 5);
-    const cy = Math.max(heightAt(def.x, def.z), /^(otter|fish|cygnet)$/.test(def.kind) ? WATER_Y : -9);
-    cr.group.position.set(def.x, cy, def.z); cr.group.scale.setScalar(def.s || (/^(tree-|mistletoe)/.test(def.kind) ? 1.15 : 1.7)); scene.add(cr.group);
+    const swims = /^(otter|fish|cygnet)$/.test(def.kind);
+    let ax = def.x, az = def.z, ry = 0;
+    if (swims) { // swimmers live in the nearest deep water, swimming along the river
+      let best = 1e9;
+      for (let dx = -6; dx <= 6; dx += 0.25) for (let dz = -6; dz <= 6; dz += 0.25) { const x = def.x + dx, z = def.z + dz; if (heightAt(x, z) > WATER_Y - 0.25) continue;
+        const d = dx * dx + dz * dz - 4 * Math.min(0.5, WATER_Y - heightAt(x, z)); if (d < best) { best = d; ax = x; az = z; } }
+      let bi = 0, bd = 1e9; for (let i = 0; i < RIVER.length - 1; i++) { const mx = (RIVER[i][0] + RIVER[i + 1][0]) / 2, mz = (RIVER[i][1] + RIVER[i + 1][1]) / 2, d = (mx - ax) ** 2 + (mz - az) ** 2; if (d < bd) { bd = d; bi = i; } }
+      ry = -Math.atan2(RIVER[bi + 1][1] - RIVER[bi][1], RIVER[bi + 1][0] - RIVER[bi][0]);
+    }
+    const cy = swims ? WATER_Y : heightAt(def.x, def.z);
+    cr.group.position.set(ax, cy, az); if (swims) cr.group.rotation.y = ry; cr.group.scale.setScalar(def.s || (/^(tree-|mistletoe)/.test(def.kind) ? 1.15 : 1.7)); scene.add(cr.group);
     cr.group.traverse(o => { if (o.isMesh) { o.castShadow = !cr.mobile; o.receiveShadow = true; } });
     wordObjs[def.w] = { def, tiles: ts, creature: cr, row, band };
   });

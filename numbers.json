@@ -10,7 +10,7 @@
  "random_median_lost": 21,
  "random_kingfisher_kept_pct": 25,
  "children_age": 7,
- "source": "tools/solver-output.txt (P6), src/data.js",
+ "source": "tools/solver2-output.txt (whole valley with choices), tools/solver-output.txt (P6: no choices; P7c: harder valley), tools/levels-output.json (small valleys), src/data.js",
  "hard_requests": 7,
  "hard_best_path_found_lost": 12,
  "small_valleys_par": [

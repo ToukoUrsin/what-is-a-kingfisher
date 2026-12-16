@@ -249,12 +249,28 @@ function updateLost() {
   $('#lost-best').textContent = cum && done > 0 ? 'Best path found: ' + cum[Math.min(done, cum.length) - 1] + ' after ' + done + (done === 1 ? ' order' : ' orders') : '';
   const ls = state.lost; $('#lost-list').innerHTML = ls.map(l => '<span style="--c:' + wordObjs[l.word].def.col + '">' + l.word + '</span>').join('');
 }
+// how a word dies when what it needs is gone: not every loss is hunger
+const LOSS = { ADDER: 'loses its home', LARK: 'loses its home', WREN: 'loses its cover', MISTLETOE: 'loses its host', CATKIN: 'goes with its tree', NECTAR: 'goes with its flowers' };
+const lossOf = w => LOSS[w] || 'starves';
+const lossPast = w => ({ ADDER: 'lost its home', LARK: 'lost its home', WREN: 'lost its cover', MISTLETOE: 'lost its host', CATKIN: 'went with its tree', NECTAR: 'went with its flowers' })[w] || 'starved';
+// dependency threads: on hover, a line from the word you would take to every word that would die with it
+const threadMat = new THREE.MeshBasicMaterial({ color: '#c0392b', transparent: true, opacity: 0.8, depthTest: false });
+const threads = new THREE.Group(); threads.renderOrder = 999; scene.add(threads); let threadKey = '';
+function drawThreads(from, die) {
+  const key = from ? from + ':' + die.join(',') : ''; if (key === threadKey) return; threadKey = key;
+  for (const c of threads.children) c.geometry.dispose(); threads.clear();
+  if (!from) return;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(); wordObjs[from].row.getWorldPosition(a); a.y += 0.55;
+  for (const w of die) { if (w === from) continue; wordObjs[w].row.getWorldPosition(b); b.y += 0.55;
+    const mid = a.clone().add(b).multiplyScalar(0.5); mid.y += 0.6 + a.distanceTo(b) * 0.18;
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone()), 24, 0.06, 5, false), threadMat); tube.renderOrder = 999; threads.add(tube);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), threadMat); dot.position.copy(b); dot.renderOrder = 999; threads.add(dot); }
+}
 function preview(t) {
   // tint tiles that would die
   for (const x of tiles) x.tint = 0;
-  if (!t) return [];
-  if (t.state !== 'alive') return [];
-  const die = wouldDie(state, t.word);
+  if (!t || t.state !== 'alive' || !state || state.ending) { drawThreads(null, []); return []; }
+  const die = wouldDie(state, t.word); drawThreads(t.word, die);
   for (const w of die) for (const x of wordObjs[w].tiles) if (x.state === 'alive') x.tint = 1;
   return die;
 }
@@ -265,7 +281,7 @@ function tipFor(t) {
   if (!need) return '<b>' + t.word + '</b>' + whyLine(t.word) + '<div class="muted">The town needs no ' + t.letter + ' now.</div>';
   const die = wouldDie(state, t.word);
   let s = 'Take the <b>' + t.letter + '</b> from <b>' + t.word + '</b>?';
-  s += '<div class="cost">' + [t.word + ' dies', ...die.filter(w => w !== t.word).map(w => w + ' starves')].join(' · ') + '</div>';
+  s += '<div class="cost">' + [t.word + ' dies', ...die.filter(w => w !== t.word).map(w => w + ' ' + lossOf(w))].join(' · ') + '</div>';
   // look ahead: which loose letters this would leave that the next orders need
   const later = PUZZLE >= 0 ? REQUESTS.slice(reqIndex + 1).map(r => r.word).join('') : '';
   if (later) {
@@ -305,7 +321,7 @@ function takeTile(t, auto = false) {
     if (!replaying) A.loss(res.died.length); refreshShadows(3);
     const starved = res.died.filter(w => w !== t.word);
     const note = res.died.map(w => FIELD[w]).find(Boolean);
-    if (!replaying) toast((res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.join(', ') + (starved.length > 1 ? ' starve.' : ' starves.')) + (note ? ' ' + note : ''), note ? 5200 : 2200);
+    if (!replaying) toast((res.died.length === 1 ? t.word + ' is gone.' : t.word + ' is gone. ' + starved.map(w => w + ' ' + lossOf(w)).join(', ') + '.') + (note ? ' ' + note : ''), note ? 5200 : 2200);
     updateLost();
   }
   $('#undo').style.display = '';
@@ -401,7 +417,7 @@ function answer(found) {
   later(3200, () => {
     const kfLoss = lostLog.find(l => l.word === 'KINGFISHER');
     $('#ask-q').textContent = alive ? 'That is a kingfisher.' : 'There was one here.';
-    $('#ask-sub').textContent = alive ? 'It is still here.' : (kfLoss.starved ? 'It starved when ' + kfLoss.by + ' died for the ' + REQUESTS[kfLoss.request].word + '.' : 'You took its ' + kfLoss.letter + ' for the ' + REQUESTS[kfLoss.request].word + '.');
+    $('#ask-sub').textContent = alive ? 'It is still here.' : (kfLoss.starved ? 'It ' + lossPast('KINGFISHER') + ' when ' + kfLoss.by + ' died for the ' + REQUESTS[kfLoss.request].word + '.' : 'You took its ' + kfLoss.letter + ' for the ' + REQUESTS[kfLoss.request].word + '.');
     $('#ask').classList.add('show');
   });
   // the good path still costs something: the child asks about one more word you spent
@@ -413,7 +429,7 @@ function answer(found) {
     endAt = 16800; const so = wordObjs[second.word]; const sx = so.def.x, sz = so.def.z; const lc = second.word.toLowerCase();
     later(7000, () => { $('#ask').classList.remove('show'); CAM.wantTarget.set(sx, heightAt(sx, sz) + 0.5, sz); CAM.wantDist = endDist = 9; CAM.wantPitch = 0.75; CAM.wantYaw = 0.2; });
     later(7600, () => { $('#ask-q').textContent = 'And what is ' + (MASS.includes(second.word) ? '' : /^[AEIOU]/.test(second.word) ? 'an ' : 'a ') + lc + '?'; $('#ask-sub').textContent = ''; $('#ask').classList.add('show'); });
-    later(10600, () => { $('#ask-q').textContent = 'There was one here.'; $('#ask-sub').textContent = second.starved ? 'It starved when ' + second.by + ' died for the ' + REQUESTS[second.request].word + '.' : 'You took its ' + second.letter + ' for the ' + REQUESTS[second.request].word + '.'; });
+    later(10600, () => { $('#ask-q').textContent = 'There was one here.'; $('#ask-sub').textContent = second.starved ? 'It ' + lossPast(second.word) + ' when ' + second.by + ' died for the ' + REQUESTS[second.request].word + '.' : 'You took its ' + second.letter + ' for the ' + REQUESTS[second.request].word + '.'; });
   }
   later(endAt, () => { $('#ask').classList.remove('show'); $('#ask').style.display = 'none'; showEnd(alive); CAM.wantTarget.copy(HOME); CAM.wantDist = endDist = (PHONE ? 46 : 57 * Math.max(1, 1.62 / camera.aspect)); CAM.wantPitch = 1.1; CAM.wantYaw = 0; for (const w of Object.values(wordObjs)) w.row.visible = true; });
 }
@@ -455,7 +471,8 @@ function setHover(t, cx, cy) {
   tip.innerHTML = tipFor(t); tip.classList.add('show');
   const w = tip.offsetWidth, h = tip.offsetHeight;
   tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, cx - w / 2)) + 'px';
-  tip.style.top = Math.max(8, cy - h - 22) + 'px';
+  // below the cursor when there is room, so the threads to the words that would die (drawn above) stay visible
+  tip.style.top = (cy + h + 34 < window.innerHeight - 40 ? cy + 26 : Math.max(8, cy - h - 22)) + 'px';
   canvas.style.cursor = 'pointer';
 }
 let drag = null;

@@ -10,7 +10,7 @@ The town on the hill wants the words that were added. The only letters are in th
 
 ## How to play
 - The town asks for a word (BLOG, CHATROOM, BROADBAND or CELEBRITY, VOICEMAIL, ATTACHMENT or COMMITTEE, BLACKBERRY). Twice two asks come at once: you make one, and the other goes without.
-- Hover a letter to see what it costs. Click to take it. You see every order the town will make, and you can undo the current one.
+- Hover a letter to see what it costs: red threads run to every word that would die with it. Click to take it. You see every order the town will make, and you can undo the current one.
 - Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay in the grass, grey, and fly into this order or later ones by themselves.
 - The valley depends on itself. Take the minnow and the newt, and the kingfisher, the otter and the heron starve. Take the heather and the pasture, and the adder has nowhere to live.
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.

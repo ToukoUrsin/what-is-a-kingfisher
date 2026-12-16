@@ -186,3 +186,5 @@ section, #tip, #toast { z-index: 3; }
   button { font-size: 18px; padding: 11px 34px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { button, #choice .pick { transition: none; } button:hover, button:active, #choice .pick:hover, #choice .pick:active { transform: none; } }
+
+#hud.fade #toast { opacity: 0 !important; transition: opacity 0.8s; }

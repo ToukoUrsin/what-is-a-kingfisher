@@ -63,7 +63,7 @@ export const NEEDS_WHY = {
   CATKIN: 'Catkins are the flowers of hazel and willow.',
   NECTAR: 'Nectar comes from the flowers.',
   HERON: 'Herons eat small fish and newts.',
-  KINGFISHER: 'Kingfishers eat small fish, and tadpoles: here, the minnow and the newt\'s young.',
+  KINGFISHER: 'Kingfishers hunt fish from riverside perches (RSPB). Here the minnow and the newt stand for the small life in the river.',
   OTTER: 'Otters eat fish and amphibians.',
   ADDER: 'Adders live on heath and rough grassland.',
   LARK: 'Skylarks nest on the ground in open grassland.',
@@ -204,7 +204,7 @@ export const FIELD = {
   LARK: 'In the UK about four million skylarks have been lost since 1970 (BTO).',
   ADDER: '90% of the UK adder sites surveyed hold small populations, and on average they are declining (Gardner et al. 2019).',
   KINGFISHER: 'Kingfishers need clean rivers full of small fish. Hard winters and polluted, badly kept rivers are what take them (RSPB).',
-  OTTER: 'Otters nearly vanished from England after pesticides washed into their rivers from the 1950s; they have since come back to rivers across the country (Environment Agency).',
+  OTTER: 'Otters began to vanish from England in the 1950s, most likely poisoned by pesticides washing into rivers. An Environment Agency survey has since found them back in every county.',
 };
 // What saying no costs the town.
 export const REFUSE = {

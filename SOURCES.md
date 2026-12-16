@@ -27,6 +27,7 @@ Balmford et al., "Why conservationists should heed Pokémon", Science 295:2367 (
 
 ## What really takes them (the field notes shown when these words die)
 - Kingfisher: RSPB, https://www.rspb.org.uk/birds-and-wildlife/kingfisher
+  > "They fly rapidly, low over water, and hunt fish from riverside perches, occasionally hovering above the water's surface."
   > "They're vulnerable to hard winters and habitat degradation through pollution or poor management of watercourses."
 - Skylark: BTO, "73 million birds gone since 1970", https://bto.org/our-work/news/press/73-million-birds-gone-1970-which-have-vanished-near-you
   > "4 million Skylarks, 2 million Blackbirds and 1 million Chaffinches have vanished from the UK since 1970."
@@ -36,4 +37,4 @@ Balmford et al., "Why conservationists should heed Pokémon", Science 295:2367 (
   > "Wildlife experts say the animal began disappearing in the mid-1950s, probably as a result of powerful organochlorine pesticides washing into their river habitats." Otters were found "along rivers in Kent, the last county where the animals had not been found in recent decades, according to the UK's Environment Agency."
 
 ## Simplified on purpose
-Who depends on whom in the valley is a game rule drawn from these facts, not a food-web model. The game says so in play.
+Who depends on whom in the valley is a game rule, not a food-web model, and the game says so in play. The minnow and the newt stand for the small life in the river that the kingfisher, heron and otter feed on; the game does not claim newts are a main food of kingfishers. The Gupta quote says the dictionary's size is limited; "every word in costs a word out" is the game's reading of it.

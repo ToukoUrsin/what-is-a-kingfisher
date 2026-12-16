@@ -10,7 +10,8 @@ export const SOURCES = [
   { id: 'cbc', text: 'CBC As It Happens', url: 'https://www.cbc.ca/radio/asithappens/as-it-happens-friday-edition-1.4889158/the-lost-words-book-gives-new-life-to-nature-terms-cut-from-oxford-junior-dictionary-1.4889465',
     quote: 'the 2007 edition, which omitted words related to nature such as acorn, bluebell, kingfisher and wren' },
   { id: 'pratham', text: 'Pratham Books', url: 'https://prathambooks.org/nature-words-dropped-from-oxford-junior/', quote: 'heron, magpie, otter, acorn, clover, ivy, sycamore, willow and blackberry' },
-  { id: 'bto', text: 'BTO, skylark: about four million lost since 1970', url: 'https://www.bto.org/our-science/projects/birdtrends' },
+  { id: 'bto', text: 'BTO, 73 million birds gone since 1970 (4 million skylarks)', url: 'https://bto.org/our-work/news/press/73-million-birds-gone-1970-which-have-vanished-near-you' },
+  { id: 'otter', text: 'Yale e360: UK otter populations rebound (Environment Agency survey)', url: 'https://e360.yale.edu/digest/uk_otter_populations_rebound_two_decades_after_near_extinction' },
   { id: 'rspb', text: 'RSPB, kingfisher: threats', url: 'https://www.rspb.org.uk/birds-and-wildlife/kingfisher' },
   { id: 'adder', text: 'Gardner et al. 2019, "Make the Adder Count", Herpetological Journal', url: 'https://reading-9.eprints-hosting.org/82357/1/MTAC.pdf' },
   { id: 'pokemon', text: 'Balmford et al. 2002, "Why conservationists should heed Pokémon", Science 295:2367', url: 'https://doi.org/10.1126/science.295.5564.2367b' },
@@ -203,7 +204,7 @@ export const FIELD = {
   LARK: 'In the UK about four million skylarks have been lost since 1970 (BTO).',
   ADDER: 'Most UK adder populations are now small and shrinking (Gardner et al. 2019).',
   KINGFISHER: 'Kingfishers need clean rivers full of small fish. Hard winters and polluted, badly kept rivers are what take them (RSPB).',
-  OTTER: 'Otters nearly vanished from England by the 1970s and came back after the pesticides that poisoned them were banned (Environment Agency).',
+  OTTER: 'Otters nearly vanished from England after pesticides washed into their rivers from the 1950s; they have since come back to rivers across the country (Environment Agency).',
 };
 // What saying no costs the town.
 export const REFUSE = {

@@ -11,12 +11,12 @@ The town on the hill wants the words that were added. The only letters are in th
 ## How to play
 - The town asks for a word (BLOG, CHATROOM, BROADBAND or CELEBRITY, VOICEMAIL, ATTACHMENT or COMMITTEE, BLACKBERRY). Twice two asks come at once: you make one, and the other goes without.
 - Hover a letter to see what it costs: red threads run to every word that would die with it. Click to take it. You see every order the town will make, and you can undo the current one.
-- Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay in the grass, grey, and fly into this order or later ones by themselves.
+- Take one letter from a living word and the whole word dies: the flowers wilt, the bird leaves. Its other letters stay behind, loose, and fly into this order or later ones by themselves.
 - The valley depends on itself. Take the minnow and the newt, and the kingfisher, the otter and the heron starve. Take the heather and the pasture, and the adder has nowhere to live.
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
 - Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there. Then they ask about one thing you spent.
 
-You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by brute force (tools/levels-brute.mjs tries every set of words you could kill before every order, more than the game even allows, and finds no way to lose fewer), and always taking the word with the most letters you need loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
+You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by brute force (tools/levels-brute.mjs tries every set of words you could kill before every order, more than the game even allows, and finds no way to lose fewer), and always taking the word with the most letters you need loses more. Then the whole valley (short on time? "Skip to the whole valley" on the title card goes straight there and reaches the ending in a few minutes). Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
 
 Mouse or touch (tap a letter to see its cost, tap again to take it). Loose letters fly into the order by themselves, so every click is a choice of which word to spend. Drag to turn the valley (on a phone, drag to move it). Sound on.
 
@@ -41,5 +41,6 @@ Built by AI agents (Claude) run by Touko Ursin. The trailer has no narration: it
 - Gizmodo, 2015: https://gizmodo.com/removal-of-nature-words-from-childrens-dictionary-spark-1679420156
 - Balmford et al. 2002, "Why conservationists should heed Pokémon", Science 295:2367: https://doi.org/10.1126/science.295.5564.2367b
 - RSPB, kingfisher: https://www.rspb.org.uk/birds-and-wildlife/kingfisher
-- BTO BirdTrends (skylark): https://www.bto.org/our-science/projects/birdtrends
+- BTO, "73 million birds gone since 1970" (4 million skylarks): https://bto.org/our-work/news/press/73-million-birds-gone-1970-which-have-vanished-near-you
+- Yale e360 on the Environment Agency otter survey: https://e360.yale.edu/digest/uk_otter_populations_rebound_two_decades_after_near_extinction
 - Gardner et al. 2019, "Make the Adder Count", Herpetological Journal: https://reading-9.eprints-hosting.org/82357/1/MTAC.pdf

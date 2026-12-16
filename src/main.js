@@ -231,7 +231,7 @@ function showRequest(keepStart = false) {
   const lvh = PUZZLE >= 0 && reqIndex === 0 ? LEVELS[PUZZLE].hint + ' ' : '';
   $('#req-count').textContent = PUZZLE >= 0 ? (PHONE ? (PUZZLE + 1) + '/' + LEVELS.length + ' ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + '/' + REQUESTS.length : '') : 'Small valley ' + (PUZZLE + 1) + ' of ' + LEVELS.length + ': ' + LEVELS[PUZZLE].name + (REQUESTS.length > 1 ? ' · order ' + (reqIndex + 1) + ' of ' + REQUESTS.length : '')) : $('#req-count').textContent;
   const parLine = PUZZLE >= 0 && reqIndex === 0 ? 'Fewest possible here: ' + LEVELS[PUZZLE].par + ' words. ' : '';
-  $('#req-note').textContent = lvh + parLine + (r.passed ? 'No ' + r.passed.word + ': ' + r.passed.who.replace(/^The/, 'the') + (/s$/.test(r.passed.who) ? ' go' : ' goes') + ' without. ' : '') + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
+  $('#req-note').textContent = (PUZZLE < 0 && reqIndex === 0 ? 'Who needs whom here is a simplified version of real ecology. ' : '') + lvh + parLine + (r.passed ? 'No ' + r.passed.word + ': ' + r.passed.who.replace(/^The/, 'the') + (/s$/.test(r.passed.who) ? ' go' : ' goes') + ' without. ' : '') + (r.note ? r.note + ' ' : '') + (reqFewest === 0 ? 'The letters are lying loose. This one is free.' : '');
   const next = REQUESTS.slice(reqIndex + 1).map(x => x.alt ? x.word + ' or ' + x.alt.word : x.word);
   $('#req-next').textContent = next.length ? 'Then: ' + next.join(', ') : 'Last one.';
   $('#undo').style.display = reqIndex > 0 || moves.length > reqStartMove ? '' : 'none';

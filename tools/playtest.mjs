@@ -17,6 +17,7 @@ p.on('pageerror', e => log.push('PAGEERROR ' + e.message));
 await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?debug=1&still=1');
 await p.waitForTimeout(2000); await p.evaluate(() => window.__step(20, 50));
 await p.click(TAG.startsWith('hard') ? '#hard' : TAG.startsWith('small') ? '#begin' : '#puzzles'); await p.evaluate(() => window.__step(40, 50));
+let lastToast = '';
 const step = (n = 10) => p.evaluate(n => window.__step(n, 50), n);
 // on a narrow screen, drag the valley (a real pointer drag, as a thumb would) until the tile is in view
 async function panTo(w, i) { for (let k = 0; k < 6; k++) { const s = await p.evaluate(([w, i]) => window.__game.screenOf(w, i), [w, i]); const W = p.viewportSize().width, H = p.viewportSize().height;
@@ -46,6 +47,7 @@ for (let r = 0; r < PLAN.length; r++) {
     const tip = await p.evaluate(() => document.querySelector('#tip').innerText);
     if (guard <= 2) log.push('r' + r + ' hover ' + t.word + '[' + t.letter + '] tip: ' + tip.replace(/\n/g, ' / '));
     await p.mouse.down(); await p.mouse.up(); await step(14);
+    { const tt = await p.evaluate(() => { const e = document.querySelector('#toast'); return e && e.classList.contains('show') ? e.innerText : ''; }); if (tt && tt !== lastToast) { log.push('r' + r + ' toast: ' + tt.replace(/\n/g, ' / ')); lastToast = tt; } }
     const after = await p.evaluate(() => window.__game.needed());
     if (after.length === need.length) log.push('r' + r + ' CLICK MISSED ' + t.word + ' ' + t.letter + ' at ' + JSON.stringify(s));
   }

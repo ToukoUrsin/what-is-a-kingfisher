@@ -477,7 +477,8 @@ function setHover(t, cx, cy) {
 }
 let drag = null;
 canvas.addEventListener('pointermove', e => {
-  { const rq = $('#req'); const rr = rq.getBoundingClientRect(); rq.classList.toggle('peek', !choosing && e.pointerType === 'mouse' && e.clientX > rr.left - 8 && e.clientX < rr.right + 8 && e.clientY < rr.bottom + 8); }
+  { const rq = $('#req'); const rr = rq.getBoundingClientRect(); const over = e.clientX > rr.left - 8 && e.clientX < rr.right + 8 && e.clientY < rr.bottom + 8; rq.classList.toggle('peek', !choosing && e.pointerType === 'mouse' && over);
+    if (choosing && over && rq.classList.contains('show')) { setHover(null); return; } }
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 8) drag.moved = true; setHover(null);
     if (PHONE || drag.pan) { const s = CAM.dist / 900; CAM.wantTarget.x = Math.max(-13, Math.min(13, drag.tx - dx * s)); CAM.wantTarget.z = Math.max(-8, Math.min(7, drag.tz - dy * s * 1.4)); }

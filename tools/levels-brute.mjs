@@ -5,6 +5,12 @@ import { LEVELS } from '../src/data.js';
 import { NEEDS } from '../src/rules.js';
 const lc = s => { const c = {}; for (const ch of s) c[ch] = (c[ch] || 0) + 1; return c; };
 function starve(valley, dead) { const d = new Set(dead); let ch = true; while (ch) { ch = false; for (const w of valley) { if (d.has(w)) continue; const n = (NEEDS[w] || []).filter(x => valley.includes(x)); if (n.length && n.every(x => d.has(x))) { d.add(w); ch = true; } } } return d; }
+function greedyLoss(valley, reqs) { let dead = new Set(), spare = {}, lost = 0;
+  for (const r of reqs) { const need = lc(r); const miss = () => { const m = {}; for (const [k, v] of Object.entries(need)) if ((spare[k] || 0) < v) m[k] = v - (spare[k] || 0); return m; };
+    while (Object.keys(miss()).length) { const ms = miss(); let bw = null, bv = 0; for (const w of valley) { if (dead.has(w)) continue; const c = lc(w); let v = 0; for (const k in ms) v += Math.min(ms[k], c[k] || 0); if (v > bv) { bv = v; bw = w; } }
+      if (!bw) return Infinity; const nd = starve(valley, [...dead, bw]); for (const w of valley) if (nd.has(w) && !dead.has(w)) { lost++; for (const [k, v] of Object.entries(lc(w))) spare[k] = (spare[k] || 0) + v; } dead = nd; }
+    for (const [k, v] of Object.entries(need)) spare[k] -= v; }
+  return lost; }
 let allOk = true;
 for (const lv of LEVELS) {
   const valley = lv.pool, reqs = lv.reqs; let best = Infinity, states = 0; const memo = new Map();
@@ -23,7 +29,7 @@ for (const lv of LEVELS) {
     }
   };
   go(0, new Set(), {}, 0);
-  const ok = best === lv.par; allOk = allOk && ok;
-  console.log(JSON.stringify({ level: lv.name, words: valley.length, orders: reqs.join('+'), par_in_game: lv.par, brute_force_min: best, states, ok }));
+  const g = greedyLoss(valley, reqs); const ok = best === lv.par && g === lv.greedy; allOk = allOk && ok;
+  console.log(JSON.stringify({ level: lv.name, words: valley.length, orders: reqs.join('+'), par_in_game: lv.par, brute_force_min: best, greedy_in_game: lv.greedy, greedy_most_useful_letters: g, states, ok }));
 }
 console.log(allOk ? 'ALL PARS PROVEN' : 'MISMATCH');

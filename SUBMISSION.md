@@ -2,7 +2,7 @@
 
 **In 2007 the Oxford Junior Dictionary, a dictionary for children of about seven, dropped words like acorn, bluebell, heron, kingfisher and otter. It added blog, broadband, chatroom and voice-mail.**
 
-Why it matters: in 2002, British eight-year-olds could name nearly 80% of Pokémon types but only about half of common wildlife types (Balmford et al., Science). The authors argued that people care more for what they know; this game bets on the same thing.
+Why it matters: in a 2002 study in Science, children up to age eight could identify nearly 80% of Pokémon species but only about half of common wildlife types (Balmford et al.). "People care about what they know," Balmford wrote; this game bets on the same thing.
 
 This game is a valley made of the nature words reported dropped. Every plant and animal stands in the grass as its own name: BLUEBELL is eight tiles with bluebells nodding over them, KINGFISHER waits on a branch over the river.
 
@@ -20,8 +20,8 @@ You start with **five small valleys** that teach the rules: in each one the fewe
 Mouse or touch (tap a letter to see its cost, tap again to take it). Loose letters fly into the order by themselves, so every click is a choice of which word to spend. Drag to turn the valley (on a phone, drag to move it). Sound on.
 
 ## What is real
-- 24 of the valley's words are the ones Robert Macfarlane lists as dropped from the 2007 Oxford Junior Dictionary; the other 7 (blackberry, sycamore, violet, clover, magpie, minnow, wren) were reported gone in later coverage (Christian Science Monitor 2009; Pratham Books; Gizmodo 2015; CBC, which names wren). The town's words were reported added. Oxford University Press said its junior dictionary follows the words children use most.
-- Why words had to go: "We are limited by how big the dictionary can be – little hands must be able to handle it" (Vineeta Gupta, head of children's dictionaries at Oxford University Press, to the Daily Telegraph in December 2008, as quoted by the Christian Science Monitor in 2009). Every word in costs a word out. That is the rule this game runs on.
+- 24 of the valley's words are the ones Robert Macfarlane lists as dropped from the 2007 Oxford Junior Dictionary; the other 7 (blackberry, sycamore, violet, clover, magpie, minnow, wren) were reported gone in later coverage (Christian Science Monitor 2009; Pratham Books; Gizmodo 2015; CBC, which names wren). The town's words were reported added. Oxford University Press said it chose the words partly by how often young children would use them (Pratham Books).
+- Why words had to go: "We are limited by how big the dictionary can be – little hands must be able to handle it" (Vineeta Gupta, head of children's dictionaries at Oxford University Press, to the Daily Telegraph, as quoted by the Christian Science Monitor in 2009). Every word in costs a word out. That is the rule this game runs on.
 - The best-known answer to the cull is Robert Macfarlane and Jackie Morris's book The Lost Words (2017), a book of spell-poems and paintings for the dropped names. This game answers differently: it turns the dictionary's own trade (a word in costs a word out) into the rule you play by, and makes the words depend on one another.
 - What does take them is real: kingfishers go with hard winters and polluted, badly kept rivers (RSPB); about four million skylarks have been lost in the UK since 1970 (BTO); most UK adder populations are small and shrinking (Gardner et al. 2019). When those words die in the game, the game says so.
 - A dictionary can't kill a kingfisher. The game turns Macfarlane's worry (children losing the names, and with them the noticing) into a valley where the cost is literal.
@@ -38,8 +38,8 @@ Built by AI agents (Claude) run by Touko Ursin. The trailer has no narration: it
 - CBC As It Happens on The Lost Words (names wren among the dropped words): https://www.cbc.ca/radio/asithappens/as-it-happens-friday-edition-1.4889158/the-lost-words-book-gives-new-life-to-nature-terms-cut-from-oxford-junior-dictionary-1.4889465
 - Pratham Books: https://prathambooks.org/nature-words-dropped-from-oxford-junior/
 - Gizmodo, 2015: https://gizmodo.com/removal-of-nature-words-from-childrens-dictionary-spark-1679420156
-- Balmford et al. 2002, "Why conservationists should heed Pokémon", Science 295:2367: https://doi.org/10.1126/science.295.5564.2367b
+- Balmford et al. 2002, "Why conservationists should heed Pokémon", Science 295:2367: https://doi.org/10.1126/science.295.5564.2367b (reported by The Escapist: https://escapistmagazine.com/?p=52987)
 - RSPB, kingfisher: https://www.rspb.org.uk/birds-and-wildlife/kingfisher
 - BTO, "73 million birds gone since 1970" (4 million skylarks): https://bto.org/our-work/news/press/73-million-birds-gone-1970-which-have-vanished-near-you
 - Yale e360 on the Environment Agency otter survey: https://e360.yale.edu/digest/uk_otter_populations_rebound_two_decades_after_near_extinction
-- Gardner et al. 2019, "Make the Adder Count", Herpetological Journal: https://reading-9.eprints-hosting.org/82357/1/MTAC.pdf
+- Gardner et al. 2019, "Make the Adder Count", Herpetological Journal: https://reading-9.eprints-hosting.org/82357/1/MTAC.pdf (University of Reading release: https://archive.reading.ac.uk/news-events/2019/March/pr794608.html)

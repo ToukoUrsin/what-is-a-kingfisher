@@ -126,7 +126,7 @@ function randomRun(steps, rng) { let alive = new Set(valley), spare = {}, lost =
       spare[k]--; } }
   return { lost, kf: alive.has('KINGFISHER') }; }
 { const my = myopic(steps); const rng = mulberry(7); const rs = []; let kfA = 0; for (let i = 0; i < 300; i++) { const r = randomRun(steps, rng); rs.push(r.lost); if (r.kf) kfA++; } rs.sort((a, b) => a - b);
-  console.log(JSON.stringify({ myopic: my.lost, myopicKf: my.kf, random_p10_med_p90: [rs[30], rs[150], rs[270]], random_kf_alive_pct: Math.round(kfA / 3), random_stuck: rs.filter(x => x === Infinity).length })); }
+  console.log(JSON.stringify({ myopic: my.lost, myopicKf: my.kf, random_p10_med_p90: [rs[30], rs[150], rs[270]], random_players: rs.length, random_kf_alive_pct: Math.round(kfA / 3), random_stuck: rs.filter(x => x === Infinity).length })); }
 if (process.env.NOBEST) process.exit(0);
 const t0 = Date.now(); const r = best(steps);
 // first-option-only (the fixed game) for comparison

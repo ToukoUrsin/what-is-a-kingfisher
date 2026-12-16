@@ -2,7 +2,7 @@
 
 **In 2007 the Oxford Junior Dictionary, a dictionary for children of about seven, dropped words like acorn, bluebell, heron, kingfisher and otter. It added blog, broadband, chatroom and voice-mail.**
 
-Why it matters: in a 2002 study in Science, children up to age eight could identify nearly 80% of Pokémon species but only about half of common wildlife types (Balmford et al.). "People care about what they know," Balmford said (as The Escapist reported); this game bets on the same thing.
+Why it matters: in a 2002 study in Science, children up to age eight could identify nearly 80% of Pokémon species but only about half of common wildlife types (Balmford et al.). Balmford urged conservationists to remember that "people care about what they know" (as The Escapist reported his words); this game bets on the same thing.
 
 This game is a valley made of the nature words reported dropped. Every plant and animal stands in the grass as its own name: BLUEBELL is eight tiles with bluebells nodding over them, KINGFISHER waits on a branch over the river.
 

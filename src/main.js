@@ -528,7 +528,7 @@ function frame(now) {
     t.mesh.position.set(t.base.x + Math.sin(T * 50) * 0.05 * t.shake, t.base.y + t.lift * 0.12, t.base.z + t.lift * 0.1); t.mesh.scale.setScalar(1 + t.lift * 0.3);
     const spare = t.state === 'spare';
     const needed = state && !state.ending && needIndex(t.letter) >= 0;
-    const col = spare ? (needed ? '#f3e3a6' : '#a8a296') : (t.tint ? '#ffb3a8' : needed ? '#fff3cf' : '#eae6dc');
+    const col = spare ? (needed ? '#f3e3a6' : '#a8a296') : (t.tint ? '#ffb3a8' : needed ? '#fff8e4' : (state && !state.ending ? '#c9c2b3' : '#eae6dc'));
     t.col.set(col);
     t.mesh.rotation.z = spare ? (t.i % 2 ? 0.08 : -0.06) : 0;
   }

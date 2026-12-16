@@ -2,7 +2,7 @@
 
 **In 2007 the Oxford Junior Dictionary, a dictionary for children of about seven, dropped words like acorn, bluebell, heron, kingfisher and otter. It added blog, broadband, chatroom and voice-mail.**
 
-Why it matters: in 2002, British eight-year-olds could name nearly 80% of Pokémon types but only about half of common wildlife types (Balmford et al., Science). We protect what we can name.
+Why it matters: in 2002, British eight-year-olds could name nearly 80% of Pokémon types but only about half of common wildlife types (Balmford et al., Science). The authors argued that people care more for what they know; this game bets on the same thing.
 
 This game is a valley made of the words it dropped. Every plant and animal stands in the grass as its own name: BLUEBELL is eight tiles with bluebells nodding over them, KINGFISHER waits on a branch over the river.
 
@@ -16,7 +16,7 @@ The town on the hill wants the words that were added. The only letters are in th
 - Every living word also holds one note of the valley's tune. When a word dies, its note goes quiet.
 - Six requests. Then a child at the school asks one question, and you have to show them the answer: click the kingfisher, if it is still there. Then they ask about one thing you spent.
 
-You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by an exhaustive search (every minimal way to pay each order, in every order; taking extra words early never helps, because they can still be taken later), and the obvious play always loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
+You start with **five small valleys** that teach the rules: in each one the fewest possible loss is proven by an exhaustive search (every minimal way to pay each order, in every order; taking extra words early never helps, because they can still be taken later), and always taking the word with the most letters you need loses more. Then the whole valley. Afterwards, the **Harder valley**: seven requests and no choices (CELEBRITY joins them).
 
 Mouse or touch (tap a letter to see its cost, tap again to take it). Loose letters fly into the order by themselves, so every click is a choice of which word to spend. Drag to turn the valley (on a phone, drag to move it). Sound on.
 
@@ -30,4 +30,4 @@ Mouse or touch (tap a letter to see its cost, tap again to take it). Loose lette
 
 Made for Jam for the Planet IV, theme: Everything has a cost.
 
-Built by AI agents (Claude) run by Touko Ursin. The trailer narration is a synthetic voice (Kokoro, an open text-to-speech model); the music and sound effects are made in code.
+Built by AI agents (Claude) run by Touko Ursin. The trailer has no narration: its words are captions. The music and sound effects are made in code.
